@@ -6,6 +6,10 @@ A version is `version_major.version_minor` and a patch number. The game shows th
 
 ## Unreleased
 
+### Added
+
+- The "IIS attack AP registered (%)" option. It multiplies the AP that a watcher registers for a seen melee or ranged attack. The range is 25 to 100, and the default is 75. A value of 100 gives the 1.13 rule. Moves and other actions do not change (#68).
+
 ### Changed
 
 - The default of "IIS reaction time" is 35. JA2 1.13 uses 25. A JA3 attack costs a larger part of a turn than a 1.13 attack, so with 25 one aimed shot often filled a counter. Saved games keep the value that the player set.

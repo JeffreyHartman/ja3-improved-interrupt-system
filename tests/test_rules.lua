@@ -109,6 +109,12 @@ t.case("IISRegisteredPercent: penalties and clamps", function()
 	t.eq(R.IISRegisteredPercent({ level = 1 }, { distance = 20, sight = 20, heard_only = true, mover_stealthy = true }), 10)
 end)
 
+t.case("WeightedAttackPercent: scales the percent and keeps the floor", function()
+	t.eq(R.WeightedAttackPercent(74, 75), 55)
+	t.eq(R.WeightedAttackPercent(74, 100), 74)
+	t.eq(R.WeightedAttackPercent(30, 25), 20)
+end)
+
 t.case("IISRegisteredAP rounds half up", function()
 	t.eq(R.IISRegisteredAP(8, 68), 5)   -- 5.44
 	t.eq(R.IISRegisteredAP(8, 75), 6)   -- 6.0

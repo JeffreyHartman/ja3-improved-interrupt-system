@@ -49,6 +49,7 @@ The options list shows each group of options in one color: one color for the Int
 | After Interrupt | Interrupt System | Stop | Stop: the enemy stays on its tile. Continue: it walks on. |
 | IIS reaction time | Interrupt System | 35 | Lower values give more interrupts. JA2 1.13 uses 25. |
 | IIS AP registered (%) | Interrupt System | 60 | Higher values give more interrupts. |
+| IIS attack AP registered (%) | Interrupt System | 75 | The percent of the registered AP that a seen attack counts. Moves and other actions do not change. 100 gives the 1.13 rule. |
 | Interrupt aim limit | Interrupt System | 100% | The part of the weapon's aim levels that a merc or an enemy can use in an IIS or JA2 Classic interrupt, rounded up. GBO 4 weapons have up to 10 aim levels, so 25% gives 3. |
 | Improved Overwatch System (IOS) | IOS | off | The Overwatch trigger of a merc starts an interrupt in place of the Overwatch shot. |
 | IOS actions | IOS | Shot only | Shot only: the merc can shoot at an enemy in its Overwatch cone that it can see, or reload. Any action: the merc can do any action. A move, a stance change or another action that is not an attack or a reload ends Overwatch. Under GBO 4, an action that removes the Shooting Stance also ends Overwatch. |

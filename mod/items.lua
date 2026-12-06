@@ -50,6 +50,15 @@ return {
 		'MaxValue', 100,
 		'StepSize', 10,
 	}),
+	PlaceObj('ModItemOptionNumber', {
+		'name', "AttackPercent",
+		'DisplayName', "<color AmmoHPColor>IIS attack AP registered (%)</color>",
+		'Help', "How much of the registered AP of a seen attack counts toward an interrupt. Lower gives fewer interrupts after an attack. Moves and other actions do not change.\n\nA JA3 attack costs a larger part of a turn than a JA2 1.13 attack.\n\n75 (default) gives 75% of the registered AP. 100 gives the 1.13 rule.\n\nAffects: IIS.",
+		'DefaultValue', 75,
+		'MinValue', 25,
+		'MaxValue', 100,
+		'StepSize', 5,
+	}),
 	PlaceObj('ModItemOptionChoice', {
 		'name', "InterruptAimLimit",
 		'DisplayName', "<color AmmoHPColor>Interrupt aim limit</color>",
