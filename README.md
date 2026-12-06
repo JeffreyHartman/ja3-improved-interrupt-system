@@ -18,7 +18,9 @@ The formulas follow the JA2 1.13 source code. `mod/Code/Rules.lua` names the 1.1
 
 ## Installation
 
-The mod is not on the Steam Workshop yet.
+Subscribe to the mod on the Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3852095693. Then enable "Improved Interrupt System" in the Mod Manager.
+
+To install it by hand:
 
 1. Copy the `mod` folder to `%AppData%\Jagged Alliance 3\Mods\` and rename it to `ImprovedInterruptSystem`.
 2. Start the game. In the Mod Manager, enable "Improved Interrupt System".

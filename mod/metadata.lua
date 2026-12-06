@@ -4,6 +4,7 @@ return PlaceObj('ModDef', {
 	'id', "ImprovedInterruptSystem",
 	'image', "Mod/ImprovedInterruptSystem/Images/preview.jpg",
 	'last_changes', "0.10.0: fewer interrupts with the default settings.\n- IIS reaction time default is now 35 (1.13 uses 25).\n- New option: IIS attack AP registered (%), default 75. A seen attack counts for less than a move.\n- New option: First-turn reaction time. Longer reaction times until a team has its first turn.\n- Unaware and Surprised units cannot interrupt. An ambush now gives you your turn.",
+	'steam_id', "3852095693",
 	'author', "jeff",
 	'version_major', 0,
 	'version_minor', 10,
