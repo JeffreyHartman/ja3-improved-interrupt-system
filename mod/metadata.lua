@@ -25,6 +25,7 @@ return PlaceObj('ModDef', {
 		AfterInterrupt = "Stop",
 		ReactionTime = 35,
 		BasicPercent = 60,
+		AttackPercent = 75,
 		MovingTargetPenalty = "0",
 		LogLevel = "Error",
 		IOS = false,

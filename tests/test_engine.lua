@@ -126,6 +126,7 @@ CombatActions_RunningState = {}
 CombatActions_Waiting = {}
 CombatActions = {
 	Move = { SimultaneousPlay = true, group = "Default" },
+	Stab = { ActionType = "Melee Attack", group = "WeaponAttacks" },
 	Attack = { ActionType = "Ranged Attack", group = "FiringModeMetaAction" },
 	Reload = { group = "Hidden" },
 }
@@ -911,20 +912,54 @@ end)
 t.case("RegisterAction adds the AP of a seen action", function()
 	local mover, a = IISSetup()
 	world.sees[a] = { [mover] = true }
+	ApplyModOptions({ AttackPercent = 100 })
 	Q.RegisterAction(mover, "Attack", 4000)
 	-- 4000 raw = 33 1.13 AP, 74% of it = 24
 	t.eq(Mem.Counter(a, mover), 24)
 	local hidden = FakeUnit({ id = "hidden", team = enemy_team })
 	Q.RegisterAction(hidden, "Attack", 4000)
 	t.eq(Mem.Counter(a, hidden), 0)
+	ApplyModOptions({})
+end)
+
+t.case("RegisterAction weights an attack by the attack percent", function()
+	local mover, a = IISSetup()
+	world.sees[a] = { [mover] = true }
+	ApplyModOptions({ AttackPercent = 50 })
+	log_lines = {}
+	Q.RegisterAction(mover, "Attack", 4000)
+	-- 74% * 50 / 100 = 37%, and 33 1.13 AP * 37% = 12
+	t.eq(Mem.Counter(a, mover), 12)
+	t.eq(LogHas("IIS register Attack .*%+12%(37%%%)"), true)
+	Q.RegisterAction(mover, "Stab", 4000)
+	t.eq(Mem.Counter(a, mover), 24)
+	ApplyModOptions({})
+end)
+
+t.case("RegisterAction keeps the full percent for an action that is not an attack", function()
+	local mover, a = IISSetup()
+	world.sees[a] = { [mover] = true }
+	ApplyModOptions({ AttackPercent = 25 })
+	Q.RegisterAction(mover, "Reload", 4000)
+	t.eq(Mem.Counter(a, mover), 24)
+	ApplyModOptions({})
+end)
+
+t.case("Attack percent: with no stored value, the attack percent is 75", function()
+	CurrentModOptions = { LogLevel = "Debug" }
+	OnMsg.ApplyModOptions(CurrentModId)
+	t.eq(Q.Config.attack_pct, 75)
+	ApplyModOptions({})
 end)
 
 t.case("RegisterAction adds the same AP for a mover with more max AP", function()
 	local mover, a = IISSetup()
 	mover.max_ap = 24000
 	world.sees[a] = { [mover] = true }
+	ApplyModOptions({ AttackPercent = 100 })
 	Q.RegisterAction(mover, "Attack", 4000)
 	t.eq(Mem.Counter(a, mover), 24)
+	ApplyModOptions({})
 end)
 
 ------------------------------------------------------------------------------------------------
@@ -3748,13 +3783,13 @@ t.case("Enemy interrupt: a merc action that an enemy sees adds to the counter of
 	world.ai_units = { e, hidden }
 	world.sees[e] = { [merc] = true }
 	OnMsg.RunCombatAction("Attack", merc, 4000)
-	t.eq(Mem.Counter(e, merc), 24)
+	t.eq(Mem.Counter(e, merc), 18)
 	t.eq(Mem.Counter(hidden, merc), 0)
 	OnMsg.RunCombatAction("Move", merc, 4000)
-	t.eq(Mem.Counter(e, merc), 24)
+	t.eq(Mem.Counter(e, merc), 18)
 	Q.Config.enemy_interrupts = false
 	OnMsg.RunCombatAction("Attack", merc, 4000)
-	t.eq(Mem.Counter(e, merc), 24)
+	t.eq(Mem.Counter(e, merc), 18)
 end)
 
 t.case("Enemy interrupt: an enemy interrupter's action adds to the counters of the mercs, and no player interrupt starts", function()

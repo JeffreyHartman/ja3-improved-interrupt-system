@@ -21,6 +21,7 @@ IIS.Config = {
 	auto_end_delay_ms = 1500,    -- game time after the last action before the auto end ends the interrupt
 	reaction_time = 35,          -- BASIC_REACTION_TIME_LENGTH is 25 in 1.13
 	basic_pct = 60,              -- BASIC_PERCENTAGE_APS_REGISTERED
+	attack_pct = 75,             -- percent of the registered percent that a seen attack keeps
 	moving_target_penalty = 0,   -- maximum penalty of the Moving target to-hit modifier (MovingTarget.lua)
 	log_level = "Error",         -- "Error", "Info" or "Debug": the most detailed level that the log writes
 	heartbeat_ms = 5000,         -- interval of the state check while an interrupt waits for the player
@@ -69,6 +70,7 @@ local function ApplyOptions()
 	cfg.after_interrupt = o.AfterInterrupt == "Continue" and "continue" or "stop"
 	cfg.reaction_time = tonumber(o.ReactionTime) or 35
 	cfg.basic_pct = tonumber(o.BasicPercent) or 60
+	cfg.attack_pct = tonumber(o.AttackPercent) or 75
 	cfg.moving_target_penalty = tonumber(o.MovingTargetPenalty) or 0
 	cfg.log_level = log_levels[o.LogLevel] and o.LogLevel or "Error"
 	cfg.ios = o.IOS == true
@@ -1040,14 +1042,25 @@ end
 
 IIS.attack_targets = IIS.attack_targets or {}
 
+local attack_action_types = { ["Melee Attack"] = true, ["Ranged Attack"] = true }
+
+local function IsAttackAction(action_id)
+	local action = CombatActions[action_id]
+	return action and attack_action_types[action.ActionType] or false
+end
+
 -- IIS: a seen enemy's action registers part of its AP with each watcher (Points.cpp:947).
 -- Moves register per step in the move check instead.
 function IIS.RegisterAction(unit, action_id, ap)
 	local ap113 = R.To113AP(ap)
+	local is_attack = IsAttackAction(action_id)
 	local parts = {}
 	for _, w in ipairs(IIS.Watchers(unit)) do
 		if not IIS.ObserverSkipReason(w, unit) and E.SeesNow(w, unit) then
 			local pct = IIS.RegisteredPercent(w, unit, unit:GetPos())
+			if is_attack then
+				pct = R.WeightedAttackPercent(pct, IIS.Config.attack_pct)
+			end
 			local add = R.IISRegisteredAP(ap113, pct)
 			parts[#parts + 1] = string.format("%s+%d(%d%%)=%d", Name(w), add, pct, Mem.Register(w, unit, add))
 		end
@@ -1268,8 +1281,9 @@ end
 
 function IIS.LogConfig(why)
 	local c = IIS.Config
-	Always("%s: system=%s collective=%s enemy_interrupts=%s after_interrupt=%s reaction_time=%s basic_pct=%s moving_target_penalty=%s log_level=%s ios=%s ios_actions=%s ios_aim_limit=%s interrupt_aim_limit=%s ios_free_aim=%s ios_full_aim=%s",
+	Always("%s: system=%s collective=%s enemy_interrupts=%s after_interrupt=%s reaction_time=%s basic_pct=%s attack_pct=%s moving_target_penalty=%s log_level=%s ios=%s ios_actions=%s ios_aim_limit=%s interrupt_aim_limit=%s ios_free_aim=%s ios_full_aim=%s",
 		why, c.system, tostring(c.collective), tostring(c.enemy_interrupts), c.after_interrupt, tostring(c.reaction_time), tostring(c.basic_pct),
+		tostring(c.attack_pct),
 		tostring(c.moving_target_penalty),
 		c.log_level, tostring(c.ios), c.ios_actions, tostring(c.ios_aim_limit), tostring(c.interrupt_aim_limit),
 		tostring(c.ios_free_aim), tostring(c.ios_full_aim))

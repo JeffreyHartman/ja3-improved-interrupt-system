@@ -6,13 +6,17 @@ A version is `version_major.version_minor` and a patch number. The game shows th
 
 ## Unreleased
 
-### Fixed
+### Added
 
-- A unit with the status Unaware or Surprised does not register AP, cannot win an interrupt and cannot join a collective interrupt, in IIS and in JA2 Classic. JA3 describes Surprised as "Alerted but doesn't know what's going on". Before, an enemy that an ambush surprised could interrupt the merc that started the fight (#64).
+- The "IIS attack AP registered (%)" option. It multiplies the AP that a watcher registers for a seen melee or ranged attack. The range is 25 to 100, and the default is 75. A value of 100 gives the 1.13 rule. Moves and other actions do not change (#68).
 
 ### Changed
 
 - The default of "IIS reaction time" is 35. JA2 1.13 uses 25. A JA3 attack costs a larger part of a turn than a 1.13 attack, so with 25 one aimed shot often filled a counter. Saved games keep the value that the player set.
+
+### Fixed
+
+- A unit with the status Unaware or Surprised does not register AP, cannot win an interrupt and cannot join a collective interrupt, in IIS and in JA2 Classic. JA3 describes Surprised as "Alerted but doesn't know what's going on". Before, an enemy that an ambush surprised could interrupt the merc that started the fight (#64).
 
 ## 0.9.0 (build 15), beta
 

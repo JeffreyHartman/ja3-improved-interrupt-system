@@ -145,6 +145,12 @@ function R.IISRegisteredPercent(w, ctx, cfg)
 	return clamp(pct, ctx.heard_only and 10 or 20, 100)
 end
 
+-- Applies the "IIS attack AP registered (%)" weight to the percent of an attack. The result keeps
+-- the floor of 20 that R.IISRegisteredPercent gives a seen mover, and never exceeds pct.
+function R.WeightedAttackPercent(pct, weight)
+	return clamp(idiv(pct * weight, 100), math.min(pct, 20), 100)
+end
+
 -- (UINT8)(sAPCost * pct / 100.0f + 0.5f), Points.cpp:1041. JA3's "/" truncates integers, so
 -- this rounds in integers.
 function R.IISRegisteredAP(ap113, pct)
