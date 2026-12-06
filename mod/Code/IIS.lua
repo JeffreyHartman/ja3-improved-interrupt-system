@@ -67,7 +67,7 @@ local function ApplyOptions()
 	cfg.collective = o.Collective ~= false
 	cfg.enemy_interrupts = o.EnemyInterrupts ~= false
 	cfg.after_interrupt = o.AfterInterrupt == "Continue" and "continue" or "stop"
-	cfg.reaction_time = tonumber(o.ReactionTime) or 25
+	cfg.reaction_time = tonumber(o.ReactionTime) or 35
 	cfg.basic_pct = tonumber(o.BasicPercent) or 60
 	cfg.moving_target_penalty = tonumber(o.MovingTargetPenalty) or 0
 	cfg.log_level = log_levels[o.LogLevel] and o.LogLevel or "Error"

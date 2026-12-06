@@ -23,7 +23,7 @@ return PlaceObj('ModDef', {
 		Collective = true,
 		EnemyInterrupts = true,
 		AfterInterrupt = "Stop",
-		ReactionTime = 25,
+		ReactionTime = 35,
 		BasicPercent = 60,
 		MovingTargetPenalty = "0",
 		LogLevel = "Error",

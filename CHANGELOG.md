@@ -4,6 +4,12 @@ This file lists the changes in each version of the mod. The format follows [Keep
 
 A version is `version_major.version_minor` and a patch number. The game shows the build number, which is `version` in `mod/metadata.lua`. When you bump `version`, add a section here.
 
+## Unreleased
+
+### Changed
+
+- The default of "IIS reaction time" is 35. JA2 1.13 uses 25. A JA3 attack costs a larger part of a turn than a 1.13 attack, so with 25 one aimed shot often filled a counter. Saved games keep the value that the player set.
+
 ## 0.9.0 (build 15), beta
 
 ### Added

@@ -36,7 +36,7 @@ return {
 		'name', "ReactionTime",
 		'DisplayName', "<color AmmoHPColor>IIS reaction time</color>",
 		'Help', "How fast units react. Lower gives more interrupts, higher gives fewer.\n\nEach unit's own reaction time starts from this value. High Agility makes it shorter. Low AP, wounds, fatigue and shock make it longer.\n\nAffects: IIS.",
-		'DefaultValue', 25,
+		'DefaultValue', 35,
 		'MinValue', 5,
 		'MaxValue', 60,
 		'StepSize', 5,

@@ -55,7 +55,8 @@ const = {
 	Combat = { AwareSightRange = 24 },
 }
 -- The tests check lines of every level. A test that gives no LogLevel gets Debug.
-CurrentModOptions = { LogLevel = "Debug" }
+-- The hand calculations in the tests use the 1.13 reaction time of 25, not the mod default.
+CurrentModOptions = { LogLevel = "Debug", ReactionTime = 25 }
 CurrentModId = "ImprovedInterruptSystem"
 
 function GameVar(name, default)
@@ -448,6 +449,9 @@ local function ApplyModOptions(options)
 	if rawget(options, "LogLevel") == nil then
 		options.LogLevel = "Debug"
 	end
+	if rawget(options, "ReactionTime") == nil then
+		options.ReactionTime = 25
+	end
 	CurrentModOptions = options
 	OnMsg.ApplyModOptions(CurrentModId)
 	return options
@@ -515,6 +519,14 @@ t.case("Log level Debug: all lines", function()
 	WriteEachLevel()
 	t.eq(table.concat(log_lines, "|"),
 		"[IIS] [ERROR] an error line|[IIS] [INFO] an info line|[IIS] [DEBUG] a debug line|[IIS] [INFO] an identity line")
+end)
+
+t.case("Reaction time: with no stored value, the reaction time is 35", function()
+	CurrentModOptions = { LogLevel = "Debug" }
+	OnMsg.ApplyModOptions(CurrentModId)
+	t.eq(Q.Config.reaction_time, 35)
+	ApplyModOptions({})
+	t.eq(Q.Config.reaction_time, 25)
 end)
 
 t.case("Log level: with no stored value or an unknown value, the level is Error", function()
