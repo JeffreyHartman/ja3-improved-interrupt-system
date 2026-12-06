@@ -27,7 +27,7 @@ Then run `tools/images.py shots <the 4 files>`, and `tools/images.py preview <sc
 
 1. Run `tools/set-description.py`, and then run `tools/deploy.sh`.
 2. Start the game, open the Mod Editor, and open the mod.
-3. Set "Preview image" to `release/images/preview.jpg`. Set "Screenshot" 1 to 4 to the `shot-N.jpg` files.
+3. The preview image is `mod/Images/preview.jpg`, a copy of `release/images/preview.jpg`. `metadata.lua` points to it as `Mod/ImprovedInterruptSystem/Images/preview.jpg`. Set "Screenshot" 1 to 4 to the `shot-N.jpg` files, if they exist.
 4. Fill in "Last changes" with the changes of the version from `CHANGELOG.md`. The upload stops if this field is empty.
 5. Upload the mod. Before you make it public, subscribe to it, and start the game once without the local copy.
 6. Copy `metadata.lua` from the game's Mods folder to `mod/metadata.lua`, and commit it. The editor writes the `steam_id`, the image paths and "Last changes" into that file. `tools/deploy.sh` deletes the `steam_id`. Without the ID, the next upload makes a new Workshop item.
