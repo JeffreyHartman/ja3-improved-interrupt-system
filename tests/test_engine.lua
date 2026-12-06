@@ -3977,7 +3977,7 @@ t.case("First-turn No interrupts: an IIS or JA2 Classic watcher cannot win befor
 end)
 
 t.case("First-turn state: a save and a load into combat keep the team turn starts", function()
-	local mover, a = IISSetup()
+	local mover = IISSetup()
 	g_Teams = { player_team, enemy_team }
 	OnMsg.CombatStart(nil, {})
 	OnMsg.TurnStart(1)
@@ -4011,7 +4011,7 @@ t.case("First-turn state: a save without it loads without errors and gives no pe
 end)
 
 t.case("First-turn state: a new combat starts the first turn of each team again", function()
-	local _, a = IISSetup()
+	IISSetup()
 	Mem.TeamTurnStarted("player1")
 	OnMsg.CombatStart(nil, {})
 	t.eq(Mem.BeforeFirstTurn("player1"), true)

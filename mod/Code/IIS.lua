@@ -22,7 +22,7 @@ IIS.Config = {
 	reaction_time = 25,          -- BASIC_REACTION_TIME_LENGTH
 	basic_pct = 60,              -- BASIC_PERCENTAGE_APS_REGISTERED
 	moving_target_penalty = 0,   -- maximum penalty of the Moving target to-hit modifier (MovingTarget.lua)
-	first_turn = 0,              -- reaction time penalty in percent until the watcher's team starts a turn, or "none": no win
+	first_turn = 0,              -- reaction time penalty in percent until the watcher's team starts a turn, or "none": the watcher cannot win
 	log_level = "Error",         -- "Error", "Info" or "Debug": the most detailed level that the log writes
 	heartbeat_ms = 5000,         -- interval of the state check while an interrupt waits for the player
 	heartbeat_repeat_ms = 30000, -- log interval of that state while it does not change
@@ -797,9 +797,8 @@ function IIS.FindAttackTrigger(mover, n)
 		else
 			stats.checked = stats.checked + 1
 			local row = { unit = w, counter = Mem.Counter(w, mover), sees = E.SeesNow(w, mover) or targeted }
-			local rt_text
-			row.rt, rt_text = IIS.ReactionTime(w, IIS.RulesConfig())
-			row.detail = string.format("counter %d, reaction time %s, %s", row.counter, rt_text,
+			row.rt, row.rt_text = IIS.ReactionTime(w, IIS.RulesConfig())
+			row.detail = string.format("counter %d, reaction time %s, %s", row.counter, row.rt_text,
 				row.sees and (targeted and "attacked" or "sees attacker") or "does not see attacker")
 			Debug("  check #%d watcher %s: %s", n, Name(w), row.detail)
 			rows[#rows + 1] = row

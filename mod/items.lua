@@ -44,7 +44,7 @@ return {
 	PlaceObj('ModItemOptionChoice', {
 		'name', "FirstTurnReactionTime",
 		'DisplayName', "<color AmmoHPColor>First-turn reaction time</color>",
-		'Help', "Makes reaction times longer at the start of a combat, when every unit has full AP and HP. Higher gives fewer interrupts before a side moves.\n\nThe longer reaction time applies to a merc or an enemy until its own team starts its first turn in the combat.\n\n+0% (default): no change, as in JA2 1.13.\n\nNo interrupts: a unit cannot interrupt until its team starts its first turn.\n\nAffects: IIS. No interrupts also affects JA2 Classic.",
+		'Help', "Makes reaction times longer at the start of a combat. Higher gives fewer interrupts before a team has its first turn.\n\nThe longer reaction time applies to a merc or an enemy until its own team starts its first turn in the combat.\n\n+0% (default): no change, as in JA2 1.13.\n\nNo interrupts: a unit cannot interrupt until its team starts its first turn.\n\nAffects: IIS. No interrupts also affects JA2 Classic.",
 		'DefaultValue', "+0%",
 		'ChoiceList', {
 			"+0%",

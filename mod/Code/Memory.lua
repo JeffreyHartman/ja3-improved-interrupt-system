@@ -1,5 +1,5 @@
 -- IISMemory holds the Watcher memory of each unit in combat, the move plan of each mover
--- (GLOSSARY.md) and the sides whose team started a turn in the combat. The file makes no engine calls, so tools/test.sh runs it with a plain Lua interpreter.
+-- (GLOSSARY.md), and the sides whose team started a turn in the combat. The file makes no engine calls, so tools/test.sh runs it with a plain Lua interpreter.
 
 IISMemory = {}
 local M = IISMemory
