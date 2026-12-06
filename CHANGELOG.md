@@ -4,7 +4,7 @@ This file lists the changes in each version of the mod. The format follows [Keep
 
 A version is `version_major.version_minor` and a patch number. The game shows the build number, which is `version` in `mod/metadata.lua`. When you bump `version`, add a section here.
 
-## Unreleased
+## 0.10.0 (build 16), beta
 
 ### Added
 
