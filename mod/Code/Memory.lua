@@ -1,5 +1,5 @@
--- IISMemory holds the Watcher memory of each unit in combat and the move plan of each mover
--- (GLOSSARY.md). The file makes no engine calls, so tools/test.sh runs it with a plain Lua interpreter.
+-- IISMemory holds the Watcher memory of each unit in combat, the move plan of each mover
+-- (GLOSSARY.md) and the sides whose team started a turn in the combat. The file makes no engine calls, so tools/test.sh runs it with a plain Lua interpreter.
 
 IISMemory = {}
 local M = IISMemory
@@ -21,6 +21,7 @@ local function Store()
 	-- Saves from 0.7.2 and earlier hold the seen marks under these names.
 	s.seen_turn = s.seen_turn or {}
 	s.seen_ever = s.seen_ever or {}
+	s.turn_started = s.turn_started or {}
 	return s
 end
 
@@ -154,16 +155,34 @@ function M.TurnStart(units)
 	end
 end
 
+--- Records that the team of side `side` started a turn in this combat.
+function M.TeamTurnStarted(side)
+	Store().turn_started[side] = true
+end
+
+--- True while the team of side `side` has not started a turn in this combat. False for a nil side.
+function M.BeforeFirstTurn(side)
+	if side == nil then return false end
+	local started = Store().turn_started
+	return not (started["*"] or started[side])
+end
+
 --- Forgets everything. The game calls it at the start and the end of a combat.
 function M.Clear()
 	local s = Store()
-	s.counters, s.seen_turn, s.seen_ever = {}, {}, {}
+	s.counters, s.seen_turn, s.seen_ever, s.turn_started = {}, {}, {}, {}
 	plans = {}
 end
 
---- Drops the plans after a load. The counters and the seen marks are in the save.
+--- Drops the plans after a load. The counters, the seen marks and the team turn starts are in the save.
 function M.Loaded()
 	plans = {}
+	local s = store()
+	-- A save from 0.9.0 or earlier has no turn starts. "*" marks every team as started, so a combat
+	-- loaded in a late turn gets no first-turn penalty.
+	if s.turn_started == nil then
+		s.turn_started = { ["*"] = true }
+	end
 end
 
 --- Every non-zero counter as `{ watcher = key, mover = key, counter = n }`, sorted by key.

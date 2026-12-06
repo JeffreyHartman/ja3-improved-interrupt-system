@@ -6,6 +6,10 @@ A version is `version_major.version_minor` and a patch number. The game shows th
 
 ## Unreleased
 
+### Added
+
+- The "First-turn reaction time" option makes the reaction time of a merc or an enemy longer until its team starts its first turn in the combat. The choices are +0% (the default, as in JA2 1.13), +25%, +50%, +100% and No interrupts. No interrupts also applies to JA2 Classic. The save keeps which teams started a turn. A save from an older version gives no first-turn penalty in a combat that it loads into (#65).
+
 ### Changed
 
 - The default of "IIS reaction time" is 35. JA2 1.13 uses 25. A JA3 attack costs a larger part of a turn than a 1.13 attack, so with 25 one aimed shot often filled a counter. Saved games keep the value that the player set.

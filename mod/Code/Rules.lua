@@ -191,6 +191,12 @@ function R.IISReactionTime(w, cfg)
 	return idiv(rt + 5, 10)
 end
 
+-- The reaction time `rt` with the "First-turn reaction time" penalty of `pct` percent, rounded.
+-- 1.13 has no such penalty (#65).
+function R.FirstTurnReactionTime(rt, pct)
+	return idiv(rt * (100 + pct) + 50, 100)
+end
+
 -- Collective interrupt chance in percent, Soldier Control.cpp:25002.
 -- leader: leadership, level. mate: level, agility, wisdom.
 function R.CollectiveChance(leader, mate)

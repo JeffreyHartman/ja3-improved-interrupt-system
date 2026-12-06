@@ -235,3 +235,10 @@ t.case("CanStartAction follows the RunCombatActions rule", function()
 	t.eq(R.CanStartAction(true, { "start" }), false)
 	t.eq(R.CanStartAction(true, { "PostAction", "wait" }), false)
 end)
+
+t.case("FirstTurnReactionTime: multiplies the reaction time by 1 + pct/100 and rounds", function()
+	t.eq(R.FirstTurnReactionTime(27, 0), 27)
+	t.eq(R.FirstTurnReactionTime(27, 25), 34)  -- 33.75
+	t.eq(R.FirstTurnReactionTime(27, 50), 41)  -- 40.5
+	t.eq(R.FirstTurnReactionTime(27, 100), 54)
+end)
