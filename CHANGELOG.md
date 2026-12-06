@@ -8,7 +8,7 @@ A version is `version_major.version_minor` and a patch number. The game shows th
 
 ### Fixed
 
-- A unit with the status Unaware or Surprised does not register AP and cannot win an interrupt, in IIS and in JA2 Classic. JA3 describes Surprised as "Alerted but doesn't know what's going on". Before, an enemy that an ambush surprised could interrupt the merc that started the fight (#64).
+- A unit with the status Unaware or Surprised does not register AP, cannot win an interrupt and cannot join a collective interrupt, in IIS and in JA2 Classic. JA3 describes Surprised as "Alerted but doesn't know what's going on". Before, an enemy that an ambush surprised could interrupt the merc that started the fight (#64).
 
 ### Changed
 
