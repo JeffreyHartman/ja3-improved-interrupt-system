@@ -53,7 +53,7 @@ return {
 	PlaceObj('ModItemOptionNumber', {
 		'name', "AttackPercent",
 		'DisplayName', "<color AmmoHPColor>IIS attack AP registered (%)</color>",
-		'Help', "How much of the registered AP of a seen attack counts toward an interrupt. Lower gives fewer interrupts after an attack. Moves and other actions do not change.\n\nA JA3 attack costs a larger part of a turn than a JA2 1.13 attack.\n\n75 (default) gives 75% of the registered AP. 100 gives the 1.13 rule.\n\nAffects: IIS.",
+		'Help', "How much of the registered AP of a seen attack counts toward an interrupt. Higher gives more interrupts after an attack, lower gives fewer. Moves and other actions do not change.\n\n75 (default) makes an attack count for less than a move. 100 gives the JA2 1.13 rule.\n\nAffects: IIS.",
 		'DefaultValue', 75,
 		'MinValue', 25,
 		'MaxValue', 100,

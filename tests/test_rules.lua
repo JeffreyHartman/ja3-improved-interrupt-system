@@ -113,6 +113,7 @@ t.case("WeightedAttackPercent: scales the percent and keeps the floor", function
 	t.eq(R.WeightedAttackPercent(74, 75), 55)
 	t.eq(R.WeightedAttackPercent(74, 100), 74)
 	t.eq(R.WeightedAttackPercent(30, 25), 20)
+	t.eq(R.WeightedAttackPercent(10, 50), 10)
 end)
 
 t.case("IISRegisteredAP rounds half up", function()

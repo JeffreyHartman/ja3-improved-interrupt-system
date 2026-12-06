@@ -21,6 +21,7 @@ IIS.Config = {
 	auto_end_delay_ms = 1500,    -- game time after the last action before the auto end ends the interrupt
 	reaction_time = 25,          -- BASIC_REACTION_TIME_LENGTH
 	basic_pct = 60,              -- BASIC_PERCENTAGE_APS_REGISTERED
+	attack_pct = 75,             -- percent of the registered percent that a seen attack keeps
 	moving_target_penalty = 0,   -- maximum penalty of the Moving target to-hit modifier (MovingTarget.lua)
 	log_level = "Error",         -- "Error", "Info" or "Debug": the most detailed level that the log writes
 	heartbeat_ms = 5000,         -- interval of the state check while an interrupt waits for the player
@@ -1049,11 +1050,12 @@ end
 -- Moves register per step in the move check instead.
 function IIS.RegisterAction(unit, action_id, ap)
 	local ap113 = R.To113AP(ap)
+	local is_attack = IsAttackAction(action_id)
 	local parts = {}
 	for _, w in ipairs(IIS.Watchers(unit)) do
 		if not IIS.ObserverSkipReason(w, unit) and E.SeesNow(w, unit) then
 			local pct = IIS.RegisteredPercent(w, unit, unit:GetPos())
-			if IsAttackAction(action_id) then
+			if is_attack then
 				pct = R.WeightedAttackPercent(pct, IIS.Config.attack_pct)
 			end
 			local add = R.IISRegisteredAP(ap113, pct)
