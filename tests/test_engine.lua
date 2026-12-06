@@ -1060,6 +1060,13 @@ t.case("After an attack: the log names the skip reason, or each watcher when nob
 	t.eq(LogHas("after attack by enemy.*: no winner: a.*counter 0, reaction time %d+, sees attacker"), true)
 end)
 
+t.case("IIS after an attack: a target that lost Surprised has a counter of 0 and does not win", function()
+	local mover, a = IISSetup()
+	world.sees[a] = { [mover] = true }
+	Q.attack_targets[mover] = { [a] = true }
+	t.eq(#Q.FindAttackTrigger(mover, 1), 0)
+end)
+
 t.case("JA2 Classic after an attack: only an attacked merc that did not see the attacker duels", function()
 	ResetWorld()
 	Q.Config.system = "JA2 Classic"
@@ -3126,13 +3133,38 @@ end)
 
 t.case("Watchers: a merc is on the player side and an enemy is not, and each watches only the other side", function()
 	local alive = function() return false end
-	local merc = { team = { control = "UI" }, IsIncapacitated = alive }
-	local enemy = { team = { control = "AI" }, IsIncapacitated = alive }
+	local merc = { team = { control = "UI" }, statuses = {}, IsIncapacitated = alive }
+	local enemy = { team = { control = "AI" }, statuses = {}, IsIncapacitated = alive }
 	merc.IsOnEnemySide = function() return true end
 	t.eq(Q.IsPlayerSide(merc), true)
 	t.eq(Q.IsPlayerSide(enemy), false)
 	t.eq(Q.ObserverSkipReason(merc, enemy), nil)
 	t.eq(Q.ObserverSkipReason(merc, merc), "same side as mover")
+end)
+
+t.case("ObserverSkipReason: an Unaware or Surprised watcher is skipped, on either side", function()
+	local merc = FakeUnit({ id = "merc" })
+	local enemy = FakeUnit({ id = "enemy", team = enemy_team })
+	t.eq(Q.ObserverSkipReason(enemy, merc), nil)
+	enemy.statuses.Unaware = true
+	t.eq(Q.ObserverSkipReason(enemy, merc), "unaware")
+	enemy.statuses.Unaware = nil
+	enemy.statuses.Surprised = true
+	t.eq(Q.ObserverSkipReason(enemy, merc), "surprised")
+	t.eq(Q.ObserverSkipReason(merc, enemy), nil)
+	merc.statuses.Surprised = true
+	t.eq(Q.ObserverSkipReason(merc, enemy), "surprised")
+end)
+
+t.case("A Surprised watcher registers no AP and the Debug log names the skip reason", function()
+	local mover, a = IISSetup()
+	a.statuses.Surprised = true
+	world.sees[a] = { [mover] = true }
+	Q.RegisterAction(mover, "Attack", 4000)
+	t.eq(Mem.Counter(a, mover), 0)
+	Q.Config.log_level = "Debug"
+	Q.AddTrigger(mover, "attack reaction", { mover })
+	t.eq(LogHas("watcher a#a skipped: surprised"), true)
 end)
 
 ------------------------------------------------------------------------------------------------

@@ -6,6 +6,10 @@ A version is `version_major.version_minor` and a patch number. The game shows th
 
 ## Unreleased
 
+### Fixed
+
+- A unit with the status Unaware or Surprised does not register AP and cannot win an interrupt, in IIS and in JA2 Classic. JA3 describes Surprised as "Alerted but doesn't know what's going on". Before, an enemy that an ambush surprised could interrupt the merc that started the fight (#64).
+
 ### Changed
 
 - The default of "IIS reaction time" is 35. JA2 1.13 uses 25. A JA3 attack costs a larger part of a turn than a 1.13 attack, so with 25 one aimed shot often filled a counter. Saved games keep the value that the player set.
