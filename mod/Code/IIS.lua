@@ -542,11 +542,14 @@ function IIS.IsPlayerSide(w)
 end
 
 -- A watcher whose AP the mover's actions can register (IIS) or who can duel (JA2 Classic).
+-- An Unaware or Surprised unit does not know what happens, so it registers nothing and wins nothing.
 function IIS.ObserverSkipReason(w, mover)
 	if not IsValid(w) or w:IsIncapacitated() then return "incapacitated" end
 	if IIS.IsPlayerSide(w) == IIS.IsPlayerSide(mover) then return "same side as mover" end
 	if E.IsNeutral(w) then return "neutral" end
 	if not w:IsOnEnemySide(mover) then return "not enemies" end
+	if E.Status(w, "Unaware") then return "unaware" end
+	if E.Status(w, "Surprised") then return "surprised" end
 end
 
 -- A watcher that can win an interrupt now.

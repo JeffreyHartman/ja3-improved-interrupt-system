@@ -1060,6 +1060,36 @@ t.case("After an attack: the log names the skip reason, or each watcher when nob
 	t.eq(LogHas("after attack by enemy.*: no winner: a.*counter 0, reaction time %d+, sees attacker"), true)
 end)
 
+t.case("IIS after an attack: a Surprised target with a full counter is skipped and wins nothing", function()
+	local mover, a = IISSetup()
+	world.sees[a] = { [mover] = true }
+	Mem.Register(a, mover, 30)
+	Q.attack_targets[mover] = { [a] = true }
+	t.eq(#Q.FindAttackTrigger(mover, 1), 1)
+	a.statuses.Surprised = true
+	t.eq(#Q.FindAttackTrigger(mover, 1), 0)
+	t.eq(Q.turn_stats.watcher_skips.surprised, 1)
+end)
+
+t.case("IIS after an attack: a target that lost Surprised has a counter of 0 and does not win", function()
+	local mover, a = IISSetup()
+	world.sees[a] = { [mover] = true }
+	Q.attack_targets[mover] = { [a] = true }
+	t.eq(#Q.FindAttackTrigger(mover, 1), 0)
+end)
+
+t.case("JA2 Classic after an attack: a Surprised target does not duel", function()
+	ResetWorld()
+	Q.Config.system = "JA2 Classic"
+	local mover = FakeUnit({ id = "enemy", team = enemy_team, level = 1, agility = 30, pos = { x = 0, y = 0 } })
+	local target = FakeUnit({ id = "target", level = 6, agility = 90, pos = { x = 4, y = 0 } })
+	world.players = { target }
+	Q.attack_targets[mover] = { [target] = true }
+	t.eq(#Q.FindAttackTrigger(mover, 1), 1)
+	target.statuses.Surprised = true
+	t.eq(#Q.FindAttackTrigger(mover, 1), 0)
+end)
+
 t.case("JA2 Classic after an attack: only an attacked merc that did not see the attacker duels", function()
 	ResetWorld()
 	Q.Config.system = "JA2 Classic"
@@ -3126,13 +3156,38 @@ end)
 
 t.case("Watchers: a merc is on the player side and an enemy is not, and each watches only the other side", function()
 	local alive = function() return false end
-	local merc = { team = { control = "UI" }, IsIncapacitated = alive }
-	local enemy = { team = { control = "AI" }, IsIncapacitated = alive }
+	local merc = { team = { control = "UI" }, statuses = {}, IsIncapacitated = alive }
+	local enemy = { team = { control = "AI" }, statuses = {}, IsIncapacitated = alive }
 	merc.IsOnEnemySide = function() return true end
 	t.eq(Q.IsPlayerSide(merc), true)
 	t.eq(Q.IsPlayerSide(enemy), false)
 	t.eq(Q.ObserverSkipReason(merc, enemy), nil)
 	t.eq(Q.ObserverSkipReason(merc, merc), "same side as mover")
+end)
+
+t.case("ObserverSkipReason: an Unaware or Surprised watcher is skipped, on either side", function()
+	local merc = FakeUnit({ id = "merc" })
+	local enemy = FakeUnit({ id = "enemy", team = enemy_team })
+	t.eq(Q.ObserverSkipReason(enemy, merc), nil)
+	enemy.statuses.Unaware = true
+	t.eq(Q.ObserverSkipReason(enemy, merc), "unaware")
+	enemy.statuses.Unaware = nil
+	enemy.statuses.Surprised = true
+	t.eq(Q.ObserverSkipReason(enemy, merc), "surprised")
+	t.eq(Q.ObserverSkipReason(merc, enemy), nil)
+	merc.statuses.Surprised = true
+	t.eq(Q.ObserverSkipReason(merc, enemy), "surprised")
+end)
+
+t.case("A Surprised watcher registers no AP and the Debug log names the skip reason", function()
+	local mover, a = IISSetup()
+	a.statuses.Surprised = true
+	world.sees[a] = { [mover] = true }
+	Q.RegisterAction(mover, "Attack", 4000)
+	t.eq(Mem.Counter(a, mover), 0)
+	Q.Config.log_level = "Debug"
+	Q.AddTrigger(mover, "attack reaction", { mover })
+	t.eq(LogHas("watcher a#a skipped: surprised"), true)
 end)
 
 ------------------------------------------------------------------------------------------------
@@ -3814,13 +3869,15 @@ t.case("Enemy interrupt: a joiner must pass the merc joiner checks and be on the
 	local far = FakeUnit({ id = "far", team = enemy_team, ap = 10000, pos = { x = 0, y = 30 } })
 	local tired = FakeUnit({ id = "tired", team = enemy_team, ap = 0, pos = { x = 0, y = 7 } })
 	local other = FakeUnit({ id = "other", team = { side = "enemy2", control = "AI" }, ap = 10000, pos = { x = 0, y = 7 } })
-	world.ai_units = { e, far, tired, other }
+	local surprised = FakeUnit({ id = "surprised", team = enemy_team, ap = 10000, pos = { x = 0, y = 7 }, statuses = { Surprised = true } })
+	world.ai_units = { e, far, tired, other, surprised }
 	world.rand = 0
 	FakeControl()
 	MercMoves(merc, dummies)
 	RunThreads()
 	t.eq(#world.ai_runs, 1)
 	t.eq(#world.ai_runs[1].units, 1)
+	t.eq(LogHas("collective: e#e %-> surprised#surprised skipped: surprised"), true)
 	t.eq(LogHas("collective: e#e %-> far#far skipped: %d+ tiles away"), true)
 	t.eq(LogHas("collective: e#e %-> tired#tired skipped: AP below minimum"), true)
 	t.eq(LogHas("collective: e#e %-> other#other skipped: other team"), true)
