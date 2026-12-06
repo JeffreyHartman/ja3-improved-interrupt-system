@@ -48,6 +48,7 @@ The options list shows each group of options in one color: one color for the Int
 | Enemy interrupts | Interrupt System | on | Enemies can interrupt a merc in your turn, with the same rules as mercs. A merc that moves stops on its tile. Then the AI plays the enemies that won. This applies only to IIS and JA2 Classic. |
 | After Interrupt | Interrupt System | Stop | Stop: the enemy stays on its tile. Continue: it walks on. |
 | IIS reaction time | Interrupt System | 35 | Lower values give more interrupts. JA2 1.13 uses 25. |
+| First-turn reaction time | Interrupt System | +0% | Until a team starts its first turn in a combat, its units get a longer reaction time: +0%, +25%, +50% or +100%. No interrupts: the unit cannot interrupt until then, in IIS and in JA2 Classic. |
 | IIS AP registered (%) | Interrupt System | 60 | Higher values give more interrupts. |
 | IIS attack AP registered (%) | Interrupt System | 75 | The percent of the registered AP that a seen attack counts. Moves and other actions do not change. 100 gives the 1.13 rule. |
 | Interrupt aim limit | Interrupt System | 100% | The part of the weapon's aim levels that a merc or an enemy can use in an IIS or JA2 Classic interrupt, rounded up. GBO 4 weapons have up to 10 aim levels, so 25% gives 3. |

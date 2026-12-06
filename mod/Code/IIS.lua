@@ -23,6 +23,7 @@ IIS.Config = {
 	basic_pct = 60,              -- BASIC_PERCENTAGE_APS_REGISTERED
 	attack_pct = 75,             -- percent of the registered percent that a seen attack keeps
 	moving_target_penalty = 0,   -- maximum penalty of the Moving target to-hit modifier (MovingTarget.lua)
+	first_turn = 0,              -- reaction time penalty in percent until the watcher's team starts a turn, or "none": the watcher cannot win
 	log_level = "Error",         -- "Error", "Info" or "Debug": the most detailed level that the log writes
 	heartbeat_ms = 5000,         -- interval of the state check while an interrupt waits for the player
 	heartbeat_repeat_ms = 30000, -- log interval of that state while it does not change
@@ -54,6 +55,11 @@ local function InterruptSystemOption(o)
 	return "IIS"
 end
 
+local function FirstTurnOption(value)
+	if value == "No interrupts" then return "none" end
+	return tonumber(type(value) == "string" and value:match("^%+(%d+)%%$")) or 0
+end
+
 local function AimLimitOption(value)
 	return tonumber(type(value) == "string" and value:match("^(%d+)%%$")) or 100
 end
@@ -72,6 +78,7 @@ local function ApplyOptions()
 	cfg.basic_pct = tonumber(o.BasicPercent) or 60
 	cfg.attack_pct = tonumber(o.AttackPercent) or 75
 	cfg.moving_target_penalty = tonumber(o.MovingTargetPenalty) or 0
+	cfg.first_turn = FirstTurnOption(o.FirstTurnReactionTime)
 	cfg.log_level = log_levels[o.LogLevel] and o.LogLevel or "Error"
 	cfg.ios = o.IOS == true
 	cfg.ios_actions = o.IOSActions == "Any action" and "any" or "shot"
@@ -416,6 +423,7 @@ end
 ------------------------------------------------------------------------------------------------
 -- Watcher memory (Memory.lua). The game saves gv_IIS, keyed by session ids.
 
+-- The default has no turn_started, so IISMemory.Loaded can tell a save without it.
 GameVar("gv_IIS", function() return { counters = {}, seen_turn = {}, seen_ever = {} } end)
 
 -- The mod environment refuses new globals after loading, so a missing GameVar falls back to a
@@ -514,6 +522,22 @@ function IIS.IISWatcher(u)
 	}
 end
 
+-- True while the team of w has not started a turn in this combat.
+function IIS.BeforeFirstTurn(w)
+	return Mem.BeforeFirstTurn(w.team and w.team.side)
+end
+
+--- The IIS reaction time of watcher `w` with the first-turn penalty, and the text for the check line.
+function IIS.ReactionTime(w, rc)
+	local rt = R.IISReactionTime(IIS.IISWatcher(w), rc)
+	local pct = IIS.Config.first_turn
+	if type(pct) == "number" and pct > 0 and IIS.BeforeFirstTurn(w) then
+		rt = R.FirstTurnReactionTime(rt, pct)
+		return rt, string.format("%d (first turn +%d%%)", rt, pct)
+	end
+	return rt, tostring(rt)
+end
+
 -- Percent of the mover's AP that w registers when it sees the mover at pos (Points.cpp:972).
 function IIS.RegisteredPercent(w, mover, pos)
 	local sight, dark = E.Sight(w, mover, pos)
@@ -560,6 +584,7 @@ function IIS.WinSkipReason(w, system)
 		if E.Status(w, id) then return id end
 	end
 	if E.Overwatch(w) then return "on Overwatch" end
+	if IIS.Config.first_turn == "none" and IIS.BeforeFirstTurn(w) then return "before its team's first turn" end
 	local ap = E.APRaw(w)
 	local min = R.MinAP(system, E.WalkRaw(), IIS.RulesConfig())
 	if ap < min then return "AP below minimum" end
@@ -700,7 +725,11 @@ function IIS.FindIISMoveTrigger(mover, dummies, n)
 		else
 			local win_skip = IIS.WinSkipReason(w, "IIS")
 			local row = { unit = w, counter = Mem.Counter(w, mover), los = {}, adds = {}, win_skip = win_skip }
-			row.rt = win_skip and math.huge or R.IISReactionTime(IIS.IISWatcher(w), rc)
+			if win_skip then
+				row.rt, row.rt_text = math.huge, "-"
+			else
+				row.rt, row.rt_text = IIS.ReactionTime(w, rc)
+			end
 			for i = first, #dummies do
 				local dummy = dummies[i]
 				if E.WatcherSeesStep(w, mover, dummy) then
@@ -720,7 +749,7 @@ function IIS.FindIISMoveTrigger(mover, dummies, n)
 			steps = steps + 1
 		end
 		row.detail = string.format("counter %d + %d over %d seen steps, reaction time %s%s", row.counter,
-			row.cum[#dummies] or 0, steps, row.win_skip and "-" or tostring(row.rt), row.win_skip and (" (cannot win: " .. row.win_skip .. ")") or "")
+			row.cum[#dummies] or 0, steps, row.rt_text, row.win_skip and (" (cannot win: " .. row.win_skip .. ")") or "")
 		Debug("  check #%d watcher %s: %s", n, Name(row.unit), row.detail)
 	end
 	-- CombatGoto removes passed steps from its dummy list, so the plan keeps their positions.
@@ -773,8 +802,8 @@ function IIS.FindAttackTrigger(mover, n)
 		else
 			stats.checked = stats.checked + 1
 			local row = { unit = w, counter = Mem.Counter(w, mover), sees = E.SeesNow(w, mover) or targeted }
-			row.rt = R.IISReactionTime(IIS.IISWatcher(w), IIS.RulesConfig())
-			row.detail = string.format("counter %d, reaction time %d, %s", row.counter, row.rt,
+			row.rt, row.rt_text = IIS.ReactionTime(w, IIS.RulesConfig())
+			row.detail = string.format("counter %d, reaction time %s, %s", row.counter, row.rt_text,
 				row.sees and (targeted and "attacked" or "sees attacker") or "does not see attacker")
 			Debug("  check #%d watcher %s: %s", n, Name(w), row.detail)
 			rows[#rows + 1] = row
@@ -1236,6 +1265,7 @@ function OnMsg.TurnStart(team_idx)
 	local team = g_Teams and g_Teams[team_idx]
 	if team then
 		Mem.TurnStart(team.units)
+		Mem.TeamTurnStarted(team.side)
 	end
 	Info("TurnStart team=%s side=%s control=%s system=%s %s", tostring(team_idx), tostring(team and team.side),
 		tostring(team and team.control), IIS.Config.system, IIS.HookStatus())
@@ -1281,8 +1311,8 @@ end
 
 function IIS.LogConfig(why)
 	local c = IIS.Config
-	Always("%s: system=%s collective=%s enemy_interrupts=%s after_interrupt=%s reaction_time=%s basic_pct=%s attack_pct=%s moving_target_penalty=%s log_level=%s ios=%s ios_actions=%s ios_aim_limit=%s interrupt_aim_limit=%s ios_free_aim=%s ios_full_aim=%s",
-		why, c.system, tostring(c.collective), tostring(c.enemy_interrupts), c.after_interrupt, tostring(c.reaction_time), tostring(c.basic_pct),
+	Always("%s: system=%s collective=%s enemy_interrupts=%s after_interrupt=%s reaction_time=%s first_turn=%s basic_pct=%s attack_pct=%s moving_target_penalty=%s log_level=%s ios=%s ios_actions=%s ios_aim_limit=%s interrupt_aim_limit=%s ios_free_aim=%s ios_full_aim=%s",
+		why, c.system, tostring(c.collective), tostring(c.enemy_interrupts), c.after_interrupt, tostring(c.reaction_time), tostring(c.first_turn), tostring(c.basic_pct),
 		tostring(c.attack_pct),
 		tostring(c.moving_target_penalty),
 		c.log_level, tostring(c.ios), c.ios_actions, tostring(c.ios_aim_limit), tostring(c.interrupt_aim_limit),

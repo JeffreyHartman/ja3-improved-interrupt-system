@@ -24,6 +24,7 @@ return PlaceObj('ModDef', {
 		EnemyInterrupts = true,
 		AfterInterrupt = "Stop",
 		ReactionTime = 35,
+		FirstTurnReactionTime = "+0%",
 		BasicPercent = 60,
 		AttackPercent = 75,
 		MovingTargetPenalty = "0",

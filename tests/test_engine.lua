@@ -3966,3 +3966,148 @@ t.case("Enemy interrupt: an enemy on vanilla Overwatch outside an enemy interrup
 	t.eq(min, 0)
 	t.eq(max, 10)
 end)
+
+------------------------------------------------------------------------------------------------
+-- First-turn reaction time (#65)
+
+t.case("First-turn option: each choice gives its config value, and an unknown value gives +0%", function()
+	local values = { ["+0%"] = 0, ["+25%"] = 25, ["+50%"] = 50, ["+100%"] = 100, ["No interrupts"] = "none", ["+7"] = 0 }
+	for choice, value in pairs(values) do
+		ApplyModOptions({ FirstTurnReactionTime = choice })
+		t.eq(Q.Config.first_turn, value, choice)
+	end
+	CurrentModOptions = { LogLevel = "Debug" }
+	OnMsg.ApplyModOptions(CurrentModId)
+	t.eq(Q.Config.first_turn, 0, "no stored value")
+	log_lines = {}
+	ApplyModOptions({ FirstTurnReactionTime = "+50%" })
+	t.eq(LogHas("mod options applied: .* first_turn=50"), true)
+	ApplyModOptions({})
+end)
+
+-- IISSetup's watcher has a reaction time of 27 and registers 6 AP per step from step 2.
+t.case("First-turn reaction time: each percent choice moves the IIS trigger to its step", function()
+	local cases = { { "+0%", 27, 6 }, { "+25%", 34, 7 }, { "+50%", 41, 8 }, { "+100%", 54, 10 } }
+	for _, c in ipairs(cases) do
+		local mover, a = IISSetup()
+		world.los[a] = Steps(2, 3, 4, 5, 6, 7, 8, 9, 10)
+		ApplyModOptions({ FirstTurnReactionTime = c[1] })
+		local idx, winners, rows = Q.FindIISMoveTrigger(mover, Path(mover, 10), 1)
+		t.eq(rows[1].rt, c[2], c[1])
+		t.eq(idx, c[3], c[1])
+		t.eq(winners[1].unit, a, c[1])
+	end
+	ApplyModOptions({})
+end)
+
+t.case("First-turn reaction time: the Debug check line gives the reaction time with the penalty", function()
+	local mover = IISSetup()
+	ApplyModOptions({ FirstTurnReactionTime = "+50%" })
+	log_lines = {}
+	Q.FindIISMoveTrigger(mover, Path(mover, 6), 1)
+	ApplyModOptions({})
+	t.eq(LogHas("^%[IIS%] %[DEBUG%]   check #1 watcher a#a: .*reaction time 41 %(first turn %+50%%%)"), true)
+end)
+
+t.case("First-turn reaction time: the after-attack check uses the penalty and logs it", function()
+	local mover, a = IISSetup()
+	world.sees[a] = { [mover] = true }
+	Mem.Register(a, mover, 30)
+	ApplyModOptions({ FirstTurnReactionTime = "+50%" })
+	log_lines = {}
+	local winners = Q.FindAttackTrigger(mover, 1)
+	t.eq(#winners, 0)
+	t.eq(LogHas("check #1 watcher a#a: counter 30, reaction time 41 %(first turn %+50%%%)"), true)
+	ApplyModOptions({})
+	t.eq(#Q.FindAttackTrigger(mover, 1), 1)
+end)
+
+t.case("First-turn reaction time: the penalty ends when the watcher's team starts its turn, not the other team's", function()
+	local mover, a = IISSetup()
+	g_Teams = { player_team, enemy_team }
+	ApplyModOptions({ FirstTurnReactionTime = "+100%" })
+	OnMsg.TurnStart(2)
+	t.eq(Q.FindIISMoveTrigger(mover, Path(mover, 6), 1), nil, "the enemy turn start leaves the mercs' penalty")
+	OnMsg.TurnStart(1)
+	local idx, _, rows = Q.FindIISMoveTrigger(mover, Path(mover, 6), 1)
+	ApplyModOptions({})
+	g_Teams = {}
+	t.eq(rows[1].rt, 27)
+	t.eq(idx, 6)
+end)
+
+t.case("First-turn reaction time: the penalty also applies to an enemy watcher of a merc", function()
+	ResetWorld()
+	local merc = FakeUnit({ id = "merc" })
+	local foe = FakeUnit({ id = "foe", team = enemy_team, level = 5, agility = 80, ap = 10000, pos = { x = 0, y = 6 } })
+	world.ai_units = { foe }
+	world.sees[foe] = { [merc] = true }
+	ApplyModOptions({ FirstTurnReactionTime = "+25%" })
+	local _, rows = Q.FindAttackTrigger(merc, 1)
+	ApplyModOptions({})
+	t.eq(rows[1].rt, 34)
+end)
+
+t.case("First-turn No interrupts: an IIS or JA2 Classic watcher cannot win before its team's first turn", function()
+	local mover, a = IISSetup()
+	g_Teams = { player_team, enemy_team }
+	ApplyModOptions({ FirstTurnReactionTime = "No interrupts" })
+	local reason = "before its team's first turn"
+	t.eq(Q.WinSkipReason(a, "IIS"), reason)
+	t.eq(Q.WinSkipReason(a, "JA2 Classic"), reason)
+	local idx, _, rows = Q.FindIISMoveTrigger(mover, Path(mover, 6), 1)
+	t.eq(idx, nil)
+	t.eq(rows[1].cum[6], 30, "the watcher still registers AP")
+	t.eq(LogHas("cannot win: before its team's first turn"), true)
+	Q.Config.system = "JA2 Classic"
+	t.eq(Q.FindClassicMoveTrigger(mover, Path(mover, 6), 1), nil)
+	t.eq(Q.turn_stats.watcher_skips[reason], 1)
+	OnMsg.TurnStart(1)
+	t.eq(Q.WinSkipReason(a, "IIS"), nil)
+	ApplyModOptions({})
+	g_Teams = {}
+end)
+
+t.case("First-turn state: a save and a load into combat keep the team turn starts", function()
+	local mover = IISSetup()
+	g_Teams = { player_team, enemy_team }
+	OnMsg.CombatStart(nil, {})
+	OnMsg.TurnStart(1)
+	-- The save holds a copy of gv_IIS. The load puts it back before PreLoadSessionData.
+	local saved = { counters = {}, seen_turn = {}, seen_ever = {}, turn_started = {} }
+	for k, v in pairs(gv_IIS.turn_started) do
+		saved.turn_started[k] = v
+	end
+	gv_IIS = saved
+	OnMsg.PreLoadSessionData({})
+	OnMsg.CombatStart({ units = {} }, {})
+	ApplyModOptions({ FirstTurnReactionTime = "+100%" })
+	local _, _, rows = Q.FindIISMoveTrigger(mover, Path(mover, 6), 1)
+	local enemy_before = Mem.BeforeFirstTurn("enemy1")
+	ApplyModOptions({})
+	g_Teams = {}
+	t.eq(rows[1].rt, 27, "the mercs' turn started before the save")
+	t.eq(enemy_before, true)
+end)
+
+t.case("First-turn state: a save without it loads without errors and gives no penalty", function()
+	local mover, a = IISSetup()
+	gv_IIS = { counters = { a = { enemy = 20 } }, seen_turn = {}, seen_ever = {} }
+	OnMsg.PreLoadSessionData({})
+	OnMsg.CombatStart({ units = {} }, {})
+	ApplyModOptions({ FirstTurnReactionTime = "No interrupts" })
+	local skip = Q.WinSkipReason(a, "IIS")
+	ApplyModOptions({})
+	t.eq(skip, nil)
+	t.eq(Mem.Counter(a, mover), 20)
+end)
+
+t.case("First-turn state: a new combat starts the first turn of each team again", function()
+	IISSetup()
+	Mem.TeamTurnStarted("player1")
+	OnMsg.CombatStart(nil, {})
+	t.eq(Mem.BeforeFirstTurn("player1"), true)
+	Mem.TeamTurnStarted("player1")
+	OnMsg.CombatEnd()
+	t.eq(Mem.BeforeFirstTurn("player1"), true)
+end)

@@ -9,6 +9,7 @@ A version is `version_major.version_minor` and a patch number. The game shows th
 ### Added
 
 - The "IIS attack AP registered (%)" option. It multiplies the AP that a watcher registers for a seen melee or ranged attack. The range is 25 to 100, and the default is 75. A value of 100 gives the 1.13 rule. Moves and other actions do not change (#68).
+- The "First-turn reaction time" option. Until a team starts its first turn in a combat, its mercs or enemies get a longer reaction time. The choices are +0% (the default, as in JA2 1.13), +25%, +50%, +100% and No interrupts. No interrupts also applies to JA2 Classic. The save keeps which teams started a turn. A save from an older version gives no first-turn penalty in a combat that it loads into (#65).
 
 ### Changed
 
