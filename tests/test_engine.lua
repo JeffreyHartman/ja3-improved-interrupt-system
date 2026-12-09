@@ -4112,7 +4112,9 @@ t.case("First-turn state: a new combat starts the first turn of each team again"
 	t.eq(Mem.BeforeFirstTurn("player1"), true)
 end)
 
--- Issue #58: the counts and the INT and check numbers start again in each combat.
+------------------------------------------------------------------------------------------------
+-- Check and interrupt counts of a combat (#58)
+
 -- Runs an IIS interrupt that End Turn ends at 300 ms. `during(a)` runs at 100 ms with the interrupter.
 local function OneIISInterrupt(during)
 	local mover, a, dummies = WalkingMover(10)
@@ -4124,13 +4126,13 @@ local function OneIISInterrupt(during)
 	game_time = 0
 end
 
-for _, start in ipairs{ { "a new combat", nil }, { "a load into combat", { units = {} } } } do
-	t.case("Combat counts: CombatStart of " .. start[1] .. " sets the check and interrupt counts to 0", function()
+for _, start in ipairs{ { name = "a new combat" }, { name = "a load into combat", dynamic_data = { units = {} } } } do
+	t.case("Combat counts: CombatStart of " .. start.name .. " sets the check and interrupt counts to 0", function()
 		OneIISInterrupt()
-		t.eq(IIS.check_count > 0, true)
+		t.eq(Q.check_count > 0, true)
 		t.eq(IISControl.InterruptCount() > 0, true)
-		OnMsg.CombatStart(start[2], {})
-		t.eq(IIS.check_count, 0)
+		OnMsg.CombatStart(start.dynamic_data, {})
+		t.eq(Q.check_count, 0)
 		t.eq(IISControl.InterruptCount(), 0)
 	end)
 end

@@ -25,14 +25,10 @@ local function PlayerInterrupt()
 	return active and not active:IsEnemy() and active or false
 end
 
---- Returns the number of the last interrupt that started in this combat, or 0 before the first one.
+--- Returns the number of the last interrupt that started since the last CombatStart, or 0 before the
+-- first one.
 function IISControl.InterruptCount()
 	return interrupt_count
-end
-
---- Sets the interrupt count to 0, so that the next interrupt is INT #1.
-function IISControl.ResetInterruptCount()
-	interrupt_count = 0
 end
 
 --- Returns true when StopMover stopped `unit` in its current command.
@@ -1092,6 +1088,11 @@ function OnMsg.CanSaveGameQuery(query)
 	if active then
 		query.iis_interrupt = true
 	end
+end
+
+-- A load ends the active interrupt at DoneMap, before its CombatStart.
+function OnMsg.CombatStart()
+	interrupt_count = 0
 end
 
 -- The player can load a save during an interrupt, because CanLoadGame does not send
