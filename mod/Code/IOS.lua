@@ -226,6 +226,12 @@ function IOS.IsOverwatcher(unit)
 	return it and it:Number() == ios_interrupt and it:IsInterrupter(unit) or false
 end
 
+-- The interrupt numbers start again at CombatStart, so an IOS number of the last combat can match a
+-- new interrupt.
+function OnMsg.CombatStart()
+	ios_interrupt = nil
+end
+
 --- Wraps Unit:PrepareAttackArgs, unless the wrap is already in place. The wrap makes the firearm
 -- attack of an overwatcher an Overwatch opportunity attack.
 -- The crosshair's to-hit preview and Unit:FirearmAttack both get their attack args from

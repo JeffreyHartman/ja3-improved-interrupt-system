@@ -1237,8 +1237,11 @@ local function ResetCombatState(why)
 end
 
 -- On a load, dynamic_data is the saved combat (Combat.lua:313), and gv_IIS already holds the saved
--- counters and seen marks.
+-- counters and seen marks. The save does not hold the check and interrupt counts, so they start at 0
+-- after a load too.
 function OnMsg.CombatStart(dynamic_data)
+	IIS.check_count = 0
+	IISControl.ResetInterruptCount()
 	if dynamic_data then
 		Info("combat state kept (CombatStart from a load)")
 	else

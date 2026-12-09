@@ -4111,3 +4111,53 @@ t.case("First-turn state: a new combat starts the first turn of each team again"
 	OnMsg.CombatEnd()
 	t.eq(Mem.BeforeFirstTurn("player1"), true)
 end)
+
+-- Issue #58: the counts and the INT and check numbers start again in each combat.
+-- Runs an IIS interrupt that End Turn ends at 300 ms. `during(a)` runs at 100 ms with the interrupter.
+local function OneIISInterrupt(during)
+	local mover, a, dummies = WalkingMover(10)
+	FakeControl{
+		{ at = 100, run = function() if during then during(a) end end },
+		{ at = 300, run = PressEndTurn },
+	}
+	Unit.ProvokeOpportunityAttacksFromList(mover, Unit.CheckProvokeOpportunityAttacks(mover, nil, "move", dummies))
+	game_time = 0
+end
+
+for _, start in ipairs{ { "a new combat", nil }, { "a load into combat", { units = {} } } } do
+	t.case("Combat counts: CombatStart of " .. start[1] .. " sets the check and interrupt counts to 0", function()
+		OneIISInterrupt()
+		t.eq(IIS.check_count > 0, true)
+		t.eq(IISControl.InterruptCount() > 0, true)
+		OnMsg.CombatStart(start[2], {})
+		t.eq(IIS.check_count, 0)
+		t.eq(IISControl.InterruptCount(), 0)
+	end)
+end
+
+t.case("Combat counts: the CombatEnd line gives the checks and interrupts of that combat", function()
+	OneIISInterrupt()
+	OnMsg.CombatEnd()
+	OnMsg.CombatStart(nil, {})
+	OneIISInterrupt()
+	t.eq(LogHas("check #1 IIS move"), true)
+	t.eq(LogHas("INT #1 BEGIN IIS move"), true)
+	OnMsg.CombatEnd()
+	t.eq(LogHas("CombatEnd: checks=1 interrupts=1"), true)
+end)
+
+t.case("Combat counts: an IOS interrupt of the last combat does not make an interrupter of a new combat an overwatcher", function()
+	OnMsg.CombatStart(nil, {})
+	local mover, _, dummies = WalkingMover(10)
+	local ow = Overwatcher{}
+	SetIOS(true)
+	OverwatchTrigger(mover, ow, dummies, { { at = 300, run = PressEndTurn } })
+	SetIOS(false)
+	t.eq(LogHas("INT #1 BEGIN IOS overwatch"), true)
+	OnMsg.CombatEnd()
+	OnMsg.CombatStart(nil, {})
+	local is_overwatcher
+	OneIISInterrupt(function(a) is_overwatcher = IOS.IsOverwatcher(a) end)
+	t.eq(LogHas("INT #1 BEGIN IIS move"), true)
+	t.eq(is_overwatcher, false)
+end)
