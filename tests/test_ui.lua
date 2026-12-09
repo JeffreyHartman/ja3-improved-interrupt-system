@@ -1,6 +1,6 @@
 -- Tests for IIS.UI (mod/Code/UI.lua): the combat log text, the banners and the portrait marks.
--- run.lua runs this file after test_engine.lua, which loads IIS.lua and Control.lua. The fakes
--- here cover only what UI.lua needs to load and what UI.Begin and UI.End call.
+-- run.lua runs this file after test_engine.lua, which loads IIS.lua and Control.lua and fakes
+-- IsKindOf, IsValid and ObjModified. The fakes here cover the rest of what UI.lua needs.
 
 local t = Test
 
@@ -88,8 +88,25 @@ t.case("UI.BeginEnemy shows the Enemy Interrupt banner and UI.EndEnemy hides it"
 	t.eq(table.concat(events, ","), "Enemy Interrupt,hide")
 end)
 
-local function UIMerc(name)
+local function PlayerMerc(name)
 	return { session_id = name, kinds = { Unit = true }, team = { control = "UI" }, IsDead = function() return false end }
+end
+
+local function EnemyInterrupt(mover)
+	return IISInterrupt.Begin{ n = 1, mover = mover, interrupters = { Merc("Goon") }, cfg = IIS.Config, enemy = true }
+end
+
+-- Sets each global in `fakes` while f runs, then puts the old values back, also when f fails.
+local function WithGlobals(fakes, f)
+	local orig = {}
+	for k, v in pairs(fakes) do
+		orig[k], _G[k] = _G[k], v
+	end
+	local ok, err = pcall(f)
+	for k in pairs(fakes) do
+		_G[k] = orig[k]
+	end
+	if not ok then error(err, 0) end
 end
 
 local function WithActive(it, f)
@@ -101,25 +118,25 @@ local function WithActive(it, f)
 end
 
 t.case("UI.PortraitMark: an Enemy interrupt marks no merc, a Player interrupt locks a merc that cannot act", function()
-	local pie = UIMerc("Pie")
-	local enemy = IISInterrupt.Begin{ n = 1, mover = pie, interrupters = { Merc("Goon") }, cfg = IIS.Config, enemy = true }
-	WithActive(enemy, function()
+	local pie = PlayerMerc("Pie")
+	WithActive(EnemyInterrupt(pie), function()
 		t.eq(IIS.UI.PortraitMark(pie), nil)
 	end)
-	local player = IISInterrupt.Begin{ n = 2, mover = {}, interrupters = { UIMerc("Livewire") }, cfg = IIS.Config }
+	local player = IISInterrupt.Begin{ n = 2, mover = {}, interrupters = { PlayerMerc("Livewire") }, cfg = IIS.Config }
 	WithActive(player, function()
 		t.eq(IIS.UI.PortraitMark(pie), "locked")
 	end)
 end)
 
 t.case("UI.EndEnemy redraws the merc portraits", function()
-	local pie = UIMerc("Pie")
+	local pie = PlayerMerc("Pie")
 	local modified = {}
-	local orig_units, orig_modified = GetAllPlayerUnitsOnMap, ObjModified
-	GetAllPlayerUnitsOnMap = function() return { pie } end
-	ObjModified = function(u) modified[#modified + 1] = u end
-	IIS.UI.EndEnemy(IISInterrupt.Begin{ n = 1, mover = pie, interrupters = { Merc("Goon") }, cfg = IIS.Config, enemy = true })
-	GetAllPlayerUnitsOnMap, ObjModified = orig_units, orig_modified
+	WithGlobals({
+		GetAllPlayerUnitsOnMap = function() return { pie } end,
+		ObjModified = function(u) modified[#modified + 1] = u end,
+	}, function()
+		IIS.UI.EndEnemy(EnemyInterrupt(pie))
+	end)
 	t.eq(#modified, 1)
 	t.eq(modified[1], pie)
 end)

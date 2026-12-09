@@ -79,7 +79,8 @@ end
 ------------------------------------------------------------------------------------------------
 -- Portraits
 
--- "interrupter", "locked" or nil for a portrait context. An Enemy interrupt marks no merc.
+-- "interrupter", "locked" or nil for a portrait context. In an Enemy interrupt no merc can act, so
+-- without the IsEnemy check each merc portrait that redraws would turn gray.
 function UI.PortraitMark(unit)
 	local it = IISControl.Active()
 	if not it or it:IsEnemy() or not IsKindOf(unit, "Unit") or not unit.team or unit.team.control ~= "UI" or unit:IsDead() then
