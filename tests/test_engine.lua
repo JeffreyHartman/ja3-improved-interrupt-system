@@ -3274,6 +3274,7 @@ t.case("Enemy interrupt: an enemy wins an IIS move check, the merc stops with th
 	FakeControl()
 	local n = IISControl.InterruptCount() + 1
 	MercMoves(merc, dummies)
+	t.eq(LogHas("check #%d+ IIS move mover=merc#merc cmd=CombatGoto ap=10 steps=6 "), true)
 	t.eq(LogHas("check #%d+ IIS TRIGGER mover=merc#merc at step 4/6"), true)
 	t.eq(#merc.combat_path, 1)
 	t.eq(merc.combat_path[1], dummies[4].pos)

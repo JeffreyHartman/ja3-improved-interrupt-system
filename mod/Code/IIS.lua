@@ -871,8 +871,8 @@ function IIS.AddTrigger(mover, trigger_type, dummies, visible_only, return_resul
 	local n = IIS.check_count
 	local system = IIS.Config.system
 	local real = E.InCommandThread(mover)
-	Debug("check #%d %s %s mover=%s cmd=%s steps=%d real=%s vanilla_idx=%s", n, system, trigger_type, Name(mover),
-		tostring(mover.command), #(dummies or {}), tostring(real), tostring(provoke_idx))
+	Debug("check #%d %s %s mover=%s cmd=%s ap=%s steps=%d real=%s vanilla_idx=%s", n, system, trigger_type, Name(mover),
+		tostring(mover.command), AP(mover), #(dummies or {}), tostring(real), tostring(provoke_idx))
 
 	local idx, winners, rows, plan
 	if trigger_type == "move" then
