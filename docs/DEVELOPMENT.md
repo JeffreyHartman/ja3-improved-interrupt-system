@@ -191,6 +191,7 @@ The log shows AP in the scale that the game shows (`IIS.FormatAP` divides raw AP
 | `INT #N STUCK?` | A merc stayed busy for more than 10 seconds. |
 | `INT #N ... failed` | A part of the interrupt failed with a Lua error. The interrupt continues without that part. |
 | `stops at`, `re-plans from its tile` | "Stop" mode: the enemy stays on its tile, gets back AP and plans its attacks again. |
+| `CombatEnd: checks=N interrupts=N` | The combat ended. The counts start at 0 at each `CombatStart`, so `check #1` and `INT #1` are the first of a combat. The save does not hold the counts. After a load into combat, they count from the load. |
 | `TurnEnded` | The check counts of the turn and the IIS counters by session id (`a<-enemy=5`). At `Debug`, also the skip reasons and the action counts. |
 
 ## Release
