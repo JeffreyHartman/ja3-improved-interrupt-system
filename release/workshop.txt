@@ -56,4 +56,4 @@ Set Log level to Info in Mod Options and play until it happens. Then post the li
 
 Interrupt rules from the JA2 1.13 project. Source code (MIT): https://github.com/JeffreyHartman/ja3-improved-interrupt-system
 
-Version: 0.10-016
+Version: 0.10-017

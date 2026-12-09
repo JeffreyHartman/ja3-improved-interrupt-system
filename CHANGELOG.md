@@ -4,6 +4,13 @@ This file lists the changes in each version of the mod. The format follows [Keep
 
 A version is `version_major.version_minor` and a patch number. The game shows the build number, which is `version` in `mod/metadata.lua`. When you bump `version`, add a section here.
 
+## 0.10.1 (build 17), beta
+
+### Fixed
+
+- After an Enemy interrupt, the merc portraits stay in color. Before, each portrait that redrew during the interrupt turned gray and stayed gray until the player clicked a merc (#67).
+- The check count and the interrupt count start at 0 at each `CombatStart`. Before, they counted from the game start, so the `CombatEnd` log line and the `INT #N` numbers mixed several combats (#58).
+
 ## 0.10.0 (build 16), beta
 
 ### Added
