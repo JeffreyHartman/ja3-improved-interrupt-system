@@ -79,10 +79,10 @@ end
 ------------------------------------------------------------------------------------------------
 -- Portraits
 
--- "interrupter", "locked" or nil for a portrait context.
+-- "interrupter", "locked" or nil for a portrait context. An Enemy interrupt marks no merc.
 function UI.PortraitMark(unit)
 	local it = IISControl.Active()
-	if not it or not IsKindOf(unit, "Unit") or not unit.team or unit.team.control ~= "UI" or unit:IsDead() then
+	if not it or it:IsEnemy() or not IsKindOf(unit, "Unit") or not unit.team or unit.team.control ~= "UI" or unit:IsDead() then
 		return
 	end
 	if it:CanAct(unit) then
@@ -251,6 +251,7 @@ end
 
 function UI.EndEnemy(it)
 	IIS.SafeCall(it, "UI banner", UI.HideBanner)
+	IIS.SafeCall(it, "UI portraits", UI.RefreshPortraits)
 end
 
 -- Called when an action ends, a merc goes down or End Turn is pressed.
