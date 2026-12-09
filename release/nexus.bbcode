@@ -1,29 +1,27 @@
 [size=5][b]Improved Interrupt System (JA2 1.13 Interrupts)[/b][/size]
 
-Your mercs can interrupt the enemy turn, the way they could in Jagged Alliance 2 v1.13. The enemy can interrupt your turn too.
+[size=4][b]Interrupts are back.[/b][/size]
 
-[b]Beta.[/b] Interrupts change the balance a lot, and there will be bugs. Please report them (see [b]Bug reports[/b] below).
+An enemy steps around the corner. In vanilla JA3, you watch him take his shot. With this mod, your merc sees him first, the enemy turn stops, and you get to act.
 
-[size=4][b]What it does[/b][/size]
+This brings the interrupt system from Jagged Alliance 2 v1.13 to JA3. It works both ways: run across an open street in front of an enemy, and he can interrupt you.
 
-[b]Interrupts[/b]
-In vanilla JA3, Overwatch is the only way to react in the enemy turn. With this mod, a merc who sees an enemy act can interrupt it. The enemy stops, and you give orders to the mercs who won the interrupt, with the AP they have left. Press End Turn to give the turn back to the enemy.
+[b]Works with vanilla JA3 and with Rato's GBO 4.[/b]
 
-There are two rule sets. Both come from the JA2 1.13 source code.
+[size=4][b]What you get[/b][/size]
 [list]
-[*][b]IIS[/b] (the 1.13 default): each merc counts a part of the AP that a seen enemy spends. When the count reaches the merc's reaction time, the merc interrupts. Agility, level, AP left, wounds and fatigue all change the result.
-[*][b]JA2 Classic[/b]: when an enemy comes into view, the merc and the enemy compare level and Agility. The higher score wins.
+[*][b]Interrupts.[/b] A merc who sees an enemy act can cut into the enemy turn. You command the mercs who won, with the AP they have left. Press End Turn to hand the turn back.
+[*][b]Enemy interrupts.[/b] Move or shoot in view of an enemy, and he can stop you on your tile. You keep the AP for the rest of the path. Turn this off if you want interrupts on your side only.
+[*][b]Collective interrupts.[/b] Teammates within 5 tiles can join in. Leadership, level, Agility and Wisdom decide who does.
+[*][b]Improved Overwatch System[/b] (optional, off by default). When Overwatch triggers, the game pauses and you take the shot: pick the target, the aim and the fire mode, or hold fire. Unspent Overwatch AP carries to the next trigger.
 [/list]
-A merc needs enough AP for its default attack to interrupt. The interrupt ends when you press End Turn, or when no merc in it has the AP for one more step.
 
-[b]Enemy interrupts[/b]
-This works both ways. When your merc moves or attacks where an enemy can see it, the enemy can interrupt. A merc that moves stops on its tile and gets back the AP for the rest of its path. The AI plays the enemies that won, and then you get control back. If you only want your side to interrupt, turn off "Enemy interrupts".
-
-[b]Collective interrupts[/b]
-Teammates within 5 tiles of the winner can join the interrupt. Leadership, level, Agility and Wisdom decide the chance.
-
-[b]Improved Overwatch System (IOS)[/b], off by default
-When the Overwatch of a merc triggers, the game pauses and you take the shot yourself. You choose the target, the aim and the fire mode, or you do not shoot. The Overwatch AP that you do not spend stays for the next trigger. IOS works with or without the interrupts.
+[size=4][b]Two rule sets[/b][/size]
+[list]
+[*][b]IIS[/b], the 1.13 default. Each merc counts part of the AP a visible enemy spends. When the count reaches the merc's reaction time, the merc interrupts. Agility, level, AP left, wounds and fatigue all matter.
+[*][b]JA2 Classic[/b]. When an enemy comes into view, merc and enemy compare level and Agility. Higher score wins.
+[/list]
+Either way, a merc needs enough AP for its default attack to interrupt.
 
 [size=4][b]Installation[/b][/size]
 [list=1]
@@ -68,11 +66,12 @@ Each option also has a help text in Mod Options. The options list shows each gro
 [*]To turn the mod off in a campaign, set "Interrupt System" to Off and turn IOS off. Do not disable the mod in the Mod Manager. A save that used the mod turns it back on.
 [*]You cannot save during an enemy interrupt.
 [*]If a merc hangs during an interrupt, press End Turn two times.
-[*]Works with vanilla JA3 and with Rato's Gameplay Balance and Overhaul 4 (GBO 4). Co-op is not supported.
+[*]This is a beta. Interrupts shift the balance a lot, and you will find bugs.
+[*]Co-op is not supported.
 [*]Not in yet: militia interrupts, counter-interrupts and interrupts from noise.
 [/list]
 
-[size=4][b]Bug reports[/b][/size]
+[size=4][b]Found a bug?[/b][/size]
 Set "Log level" to Info in Mod Options and play until the bug happens. Then post the lines that start with [IIS] from the newest JA3 log in [b]%AppData%\Jagged Alliance 3\logs[/b]. Post them in the Bugs tab or as a [url=https://github.com/JeffreyHartman/ja3-improved-interrupt-system/issues]GitHub issue[/url].
 
 [size=4][b]Credits[/b][/size]
