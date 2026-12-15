@@ -1,3 +1,7 @@
+## Development
+
+Before you change code, run tests, read the game log, or package a release, read `docs/DEVELOPMENT.md`. The pre-commit hook runs `lua tests/run.lua`.
+
 ## Agent skills
 
 ### Issue tracker

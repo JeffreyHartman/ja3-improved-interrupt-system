@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks the commit unless the Lua tests pass.
+set -e
+lua tests/run.lua
