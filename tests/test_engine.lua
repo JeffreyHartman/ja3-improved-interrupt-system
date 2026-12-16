@@ -618,6 +618,16 @@ t.case("metadata.lua gives a default for each option except InterruptSystem", fu
 	end
 end)
 
+t.case("items.lua has a ModItemCode item for each file in the code list of metadata.lua, in the same order", function()
+	local files = {}
+	for _, item in ipairs(LoadModFile("mod/items.lua")) do
+		if item.class == "ModItemCode" then
+			files[#files + 1] = item.CodeFileName
+		end
+	end
+	t.eq(table.concat(files, ","), table.concat(LoadModFile("mod/metadata.lua").code, ","))
+end)
+
 t.case("Options from an older version: Need AP for an attack = off still refuses a winner without the attack AP", function()
 	ResetWorld()
 	ApplyModOptions({ RequireAttackAP = false })

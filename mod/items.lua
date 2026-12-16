@@ -158,6 +158,14 @@ return {
 		'CodeFileName', "Code/Rules.lua",
 	}),
 	PlaceObj('ModItemCode', {
+		'name', "Memory",
+		'CodeFileName', "Code/Memory.lua",
+	}),
+	PlaceObj('ModItemCode', {
+		'name', "Interrupt",
+		'CodeFileName', "Code/Interrupt.lua",
+	}),
+	PlaceObj('ModItemCode', {
 		'name', "IIS",
 		'CodeFileName', "Code/IIS.lua",
 	}),

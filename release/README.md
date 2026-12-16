@@ -27,7 +27,12 @@ Then run `tools/images.py shots <the 4 files>`, and `tools/images.py preview <sc
 
 The Workshop item is https://steamcommunity.com/sharedfiles/filedetails/?id=3852095693. `mod/metadata.lua` holds its `steam_id`. Without the ID, an upload makes a new Workshop item.
 
-1. Bump the version, and set `last_changes` in `mod/metadata.lua` to the changes of the version from `CHANGELOG.md`. The upload stops if this field is empty.
+1. Bump the version in each of its copies:
+   - `version` in `mod/metadata.lua`, and `version_minor` for a minor release.
+   - `last_changes` in `mod/metadata.lua`: the changes of the version from `CHANGELOG.md`. The upload stops if this field is empty.
+   - `IIS.version` in `mod/Code/IIS.lua`.
+   - The `Version:` line at the end of `workshop.txt`.
+   - A new section in `CHANGELOG.md`.
 2. Run `tools/set-description.py`, and then run `tools/deploy.sh`.
 3. Upload the mod in one of two ways:
    - Start the game, open the Mod Editor, open the mod, and click Upload.
