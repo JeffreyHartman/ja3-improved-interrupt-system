@@ -931,6 +931,29 @@ function CombatActionCannotBeStarted(action_id, unit)
 	return orig_CombatActionCannotBeStarted(action_id, unit)
 end
 
+-- Calls `f(...)` as if no unit waits to become alerted, and returns its first result.
+-- Vanilla refuses player actions while units wait. AlertPendingUnits alerts them, but not while
+-- g_AIExecutionController exists, so in an interrupt the wait would last until its end.
+local function WithoutAlertWait(f, ...)
+	local prev = g_UnitAwarenessPending
+	g_UnitAwarenessPending = false
+	local ok, result = pcall(f, ...)
+	-- `f` can alert more units.
+	g_UnitAwarenessPending = g_UnitAwarenessPending or prev
+	if not ok then error(result, 0) end
+	return result
+end
+
+local orig_PlayerActionPending = PlayerActionPending
+function PlayerActionPending(unit, ...)
+	local it = PlayerInterrupt()
+	local merc = unit or SelectedObj
+	if it and merc and it:IsInterrupter(merc) then
+		return WithoutAlertWait(orig_PlayerActionPending, unit, ...)
+	end
+	return orig_PlayerActionPending(unit, ...)
+end
+
 local orig_NetStartCombatAction = NetStartCombatAction
 function NetStartCombatAction(action_id, unit, ap, args, ...)
 	local it = PlayerInterrupt()
@@ -944,7 +967,12 @@ function NetStartCombatAction(action_id, unit, ap, args, ...)
 			tostring(unit and unit:CanBeControlled()), tostring(unit and ap and unit:UIHasAP(ap, action_id, args)),
 			tostring(g_UnitAwarenessPending))
 	end)
-	local result = orig_NetStartCombatAction(action_id, unit, ap, args, ...)
+	local result
+	if unit and it:IsInterrupter(unit) then
+		result = WithoutAlertWait(orig_NetStartCombatAction, action_id, unit, ap, args, ...)
+	else
+		result = orig_NetStartCombatAction(action_id, unit, ap, args, ...)
+	end
 	Debug("INT #%d NetStartCombatAction %s result=%s", it:Number(), tostring(action_id), tostring(result))
 	return result
 end

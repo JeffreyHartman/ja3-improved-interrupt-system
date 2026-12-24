@@ -4,6 +4,10 @@ Before you change code, run tests, read the game log, or package a release, read
 
 Before you check the Steam Workshop page, read `release/workshop-activity.md`. It holds the stats and comments from the last check.
 
+## Autonomy
+
+When you find a clear bug, fix it without asking: file it, add a test that fails first, fix it, and check it in the game when the tests cannot cover it. Ask only when a fix changes what the mod promises to the player, or when the right behavior is unclear.
+
 ## Agent skills
 
 ### Issue tracker

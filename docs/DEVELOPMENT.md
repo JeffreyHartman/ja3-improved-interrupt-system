@@ -83,6 +83,7 @@ These overrides change behavior only while an interrupt is active:
 | `IsNetPlayerTurn` | Returns true. The UI and the action start code ask it whose turn it is. |
 | `Unit:CanBeControlled` | True for the interrupters. False, with the reason `iis_not_interrupter`, for the other player units. During an Enemy interrupt it is false for every player unit, with the reason `iis_enemy_interrupt`. |
 | `CombatActionCannotBeStarted` | Counts only the interrupters' running actions. The frozen enemy's action never ends during the interrupt. |
+| `NetStartCombatAction`, `PlayerActionPending` | Ignore `g_UnitAwarenessPending` for an interrupter. Vanilla refuses actions while units wait to become alerted, and it alerts them only when the AI controller is gone, which is after the interrupt. |
 | `StartCombatAction` | Runs the interrupters' actions in a queue with the vanilla start rule. It refuses an action that the interrupter's action limit refuses. During an Enemy interrupt it refuses every action of a player unit and logs `refused: enemy interrupt`. |
 | `Unit:IsIdleOrRunningBehavior` | Returns true for the frozen enemy, because `Unit:FirearmAttack` waits until its target is idle. |
 | `WaitOtherCombatActionsEnd` | An interrupter waits only for the other interrupters. |
