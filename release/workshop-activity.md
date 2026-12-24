@@ -12,7 +12,7 @@ A log of the Steam Workshop page, https://steamcommunity.com/sharedfiles/filedet
 
 | Posted | From | Comment | State |
 |---|---|---|---|
-| 2026-12-19 | Papill0n | "I set up an Overwatch during my interrupt then ended the turn. Overwatch interrupt didn't trigger during enemy turn after that. Is that intended or maybe just conincidential in my case?" | Jeff has read it. No reply on Steam as of 2026-12-24. A code check found no cause, and nobody has tested it in the game: https://github.com/JeffreyHartman/ja3-improved-interrupt-system/issues/74 |
+| 2026-12-19 | Papill0n | "I set up an Overwatch during my interrupt then ended the turn. Overwatch interrupt didn't trigger during enemy turn after that. Is that intended or maybe just conincidential in my case?" | Jeff has read it. No reply on Steam as of 2026-12-24. Reproduced only with "After Interrupt" set to Continue, and fixed after 0.10-017. Ask which setting they use: https://github.com/JeffreyHartman/ja3-improved-interrupt-system/issues/74 |
 
 ## How to check
 
