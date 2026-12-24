@@ -8,7 +8,7 @@ A log of the Steam Workshop page, https://steamcommunity.com/sharedfiles/filedet
 |---|---|---|---|---|---|---|
 | 2026-12-24 | 0.10-017 | 187 | 35 (42) | 13 (14) | 1 | 0 |
 
-0.10-018 went live on 2026-12-24, after this check.
+0.10-018 and 0.10-019 went live on 2026-12-24, after this check. 0.10-019 only changes the preview image.
 
 ## Comments
 
