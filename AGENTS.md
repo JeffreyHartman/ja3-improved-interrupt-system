@@ -2,6 +2,8 @@
 
 Before you change code, run tests, read the game log, or package a release, read `docs/DEVELOPMENT.md`. The pre-commit hook runs `lua tests/run.lua`.
 
+Before you check the Steam Workshop page, read `release/workshop-activity.md`. It holds the stats and comments from the last check.
+
 ## Agent skills
 
 ### Issue tracker
