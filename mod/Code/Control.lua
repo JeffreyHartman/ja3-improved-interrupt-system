@@ -617,6 +617,25 @@ end
 -- still act.
 local after_vanilla = { iis_enemy = true }
 
+-- The entry types that this mod adds to the vanilla list. Each one marks an interrupt, not a shot.
+local own_types = { iis = true, iis_enemy = true }
+
+-- Removes the entries of our own types from the passed_interrupts of `mover`. Until the mover's next
+-- command, vanilla skips the Overwatch and the melee interrupt of each unit in that list
+-- (UnitOverwatch.lua:1205), also an Overwatch that the unit set in the interrupt.
+local function ForgetOwnEntries(mover, groups)
+	local passed = mover.passed_interrupts
+	for _, group in ipairs(groups) do
+		if own_types[group.type] then
+			for _, entry in ipairs(group) do
+				for i = #(passed or empty_table), 1, -1 do
+					if rawequal(passed[i], entry) then table.remove(passed, i) end
+				end
+			end
+		end
+	end
+end
+
 local orig_ProvokeOpportunityAttacksFromList = Unit.ProvokeOpportunityAttacksFromList
 function Unit:ProvokeOpportunityAttacksFromList(list, ...)
 	local groups = HandledGroups(list)
@@ -629,6 +648,7 @@ function Unit:ProvokeOpportunityAttacksFromList(list, ...)
 	-- Vanilla ignores the "iis", "iis_enemy" and HANDLED entry types, adds them to passed_interrupts
 	-- and ends the interrupt.
 	local result = orig_ProvokeOpportunityAttacksFromList(self, list, ...)
+	ForgetOwnEntries(self, groups)
 	for _, group in ipairs(groups) do
 		if after_vanilla[group.type] then
 			Start(self, group, group.type, handlers[group.type])

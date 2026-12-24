@@ -1957,6 +1957,34 @@ t.case("Vanilla fires no attack for a handled overwatch entry, and still adds it
 	t.eq(table.find(mover.passed_interrupts, 2, foe) ~= nil, true)
 end)
 
+-- Vanilla skips the Overwatch of each unit in the mover's passed_interrupts until the mover's next command.
+t.case("An iis entry does not stay in the passed interrupts, so the mover can trigger an Overwatch that the merc set in the interrupt", function()
+	local mover, a, dummies = WalkingMover(10)
+	local b = FakeUnit({ id = "b" })
+	local earlier = { "overwatch", b, "args b", dummies[2] }
+	mover.passed_interrupts = { earlier }
+	FakeControl{ { at = 300, run = PressEndTurn } }
+	local n = IISControl.InterruptCount() + 1
+	local melee = { "melee", b, "melee args", dummies[4] }
+	WithHandlers({
+		iis = function(_, entry) return { interrupters = { a }, dummy = entry[4], stop = false, label = "Test iis" } end,
+	}, function()
+		Unit.ProvokeOpportunityAttacksFromList(mover, { { "iis", a, {}, dummies[4] }, melee })
+	end)
+	t.eq(LogHas("INT #" .. n .. " BEGIN Test iis"), true)
+	t.eq(#mover.passed_interrupts, 2)
+	t.eq(mover.passed_interrupts[1], earlier)
+	t.eq(mover.passed_interrupts[2], melee)
+end)
+
+t.case("An iis entry that starts no interrupt does not stay in the passed interrupts", function()
+	local mover, a, dummies = WalkingMover(10)
+	WithHandlers({ iis = function() end }, function()
+		Unit.ProvokeOpportunityAttacksFromList(mover, { { "iis", a, {}, dummies[4] } })
+	end)
+	t.eq(#mover.passed_interrupts, 0)
+end)
+
 t.case("An entry type with no handler goes to vanilla unchanged next to a handled entry", function()
 	local mover, a, dummies = WalkingMover(10)
 	local b = FakeUnit({ id = "b" })

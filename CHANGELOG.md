@@ -4,6 +4,12 @@ This file lists the changes in each version of the mod. The format follows [Keep
 
 A version is `version_major.version_minor` and a patch number. The game shows the build number, which is `version` in `mod/metadata.lua`. When you bump `version`, add a section here.
 
+## Unreleased
+
+### Fixed
+
+- With "After Interrupt" set to Continue, an enemy that walks on after an interrupt can trigger the Overwatch that the interrupting merc set. Before, the game skipped that Overwatch until the enemy's next action (#74).
+
 ## 0.10.1 (build 17), beta
 
 ### Fixed
