@@ -2,26 +2,23 @@
 """Makes the Workshop preview image and shrinks screenshots below the 1 MB upload limit.
 
 Usage:
-  tools/images.py preview [SCREENSHOT]   writes release/images/preview.jpg (1024x1024)
-  tools/images.py shots FILE...          writes release/images/shot-N.jpg (1920 wide)
+  tools/images.py preview [ART]   renders release/images/preview.svg to preview.jpg (1024x1024) and copies it to mod/Images
+                                  ART replaces preview-art.jpg, the picture behind the title
+  tools/images.py shots FILE...   writes release/images/shot-N.jpg (1920 wide)
 
 The Mod Editor refuses a preview image or a screenshot over 1 MB.
 """
 import pathlib
+import shutil
+import subprocess
 import sys
+import tempfile
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "release/images"
 LIMIT = 1024 * 1024
-FONT_DIR = pathlib.Path("/usr/share/fonts/TTF")
-AMBER = (232, 170, 60)
-INK = (236, 232, 220)
-
-
-def font(name, size):
-    return ImageFont.truetype(str(FONT_DIR / name), size)
 
 
 def save_under_limit(img, path):
@@ -32,45 +29,29 @@ def save_under_limit(img, path):
     sys.exit(f"{path} is still over 1 MB at quality 44")
 
 
-def background(size, shot):
-    if shot:
-        img = Image.open(shot).convert("RGB")
+def preview(art=None):
+    if art:
+        img = Image.open(art).convert("RGB")
         side = min(img.size)
         left, top = (img.width - side) // 2, (img.height - side) // 2
-        img = img.crop((left, top, left + side, top + side)).resize((size, size), Image.LANCZOS)
-        return ImageEnhance.Brightness(img).enhance(0.45)
-    img = Image.new("RGB", (size, size), (24, 27, 24))
-    d = ImageDraw.Draw(img)
-    for x in range(-size, size, 48):
-        d.line([(x, size), (x + size, 0)], fill=(31, 35, 31), width=14)
-    return img.filter(ImageFilter.GaussianBlur(1))
+        img = img.crop((left, top, left + side, top + side)).resize((1024, 1024), Image.LANCZOS)
+        img.save(OUT / "preview-art.jpg", "JPEG", quality=95)
 
-
-def preview(shot=None):
-    size = 1024
-    img = background(size, shot)
-    d = ImageDraw.Draw(img)
-
-    d.rectangle([0, 0, size, 150], fill=(12, 12, 12))
-    d.text((size // 2, 78), "INTERRUPT!", font=font("FiraSansCondensed-ExtraBold.ttf", 118), fill=AMBER, anchor="mm")
-
-    title = font("FiraSansCondensed-Bold.ttf", 112)
-    for i, line in enumerate(["IMPROVED", "INTERRUPT", "SYSTEM"]):
-        d.text((72, 330 + i * 118), line, font=title, fill=INK, anchor="ls")
-    d.rectangle([72, 600, 300, 610], fill=AMBER)
-
-    sub = font("FiraSansCondensed-Medium.ttf", 52)
-    d.text((72, 690), "JA2 1.13 interrupts", font=sub, fill=INK, anchor="ls")
-    d.text((72, 752), "for Jagged Alliance 3", font=sub, fill=INK, anchor="ls")
-
-    small = font("FiraSansCondensed-SemiBold.ttf", 38)
-    d.rounded_rectangle([size - 220, size - 110, size - 60, size - 50], radius=8, outline=AMBER, width=4)
-    d.text((size - 140, size - 80), "BETA", font=small, fill=AMBER, anchor="mm")
-
-    OUT.mkdir(parents=True, exist_ok=True)
+    chrome = shutil.which("google-chrome-stable") or shutil.which("chromium")
+    if not chrome:
+        sys.exit("preview needs google-chrome-stable or chromium")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        png = pathlib.Path(tmp) / "preview.png"
+        subprocess.run(
+            [chrome, "--headless", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={tmp}/profile",
+             "--window-size=1024,1024", f"--screenshot={png}", (OUT / "preview.svg").as_uri()],
+            check=True, capture_output=True, timeout=60,
+        )
+        img = Image.open(png).convert("RGB")
     path = OUT / "preview.jpg"
     q = save_under_limit(img, path)
-    print(f"{path.relative_to(ROOT)}: {path.stat().st_size // 1024} KB, quality {q}")
+    shutil.copyfile(path, ROOT / "mod/Images/preview.jpg")
+    print(f"{path.relative_to(ROOT)}: {path.stat().st_size // 1024} KB, quality {q}, copied to mod/Images")
 
 
 def shots(files):

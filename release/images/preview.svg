@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<style>text{font-family:"Fira Sans Condensed"}</style>
+<defs>
+<linearGradient id="band"><stop offset="0" stop-color="#a81f15"/><stop offset="1" stop-color="#7d130c"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity="0"/><stop offset="1" stop-opacity=".85"/></linearGradient>
+<filter id="shadow" x="-.2" y="-.4" width="1.4" height="1.8"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-opacity=".6"/></filter>
+</defs>
+<image href="preview-art.jpg" width="1024" height="1024"/>
+<rect y="800" width="1024" height="224" fill="url(#fade)"/>
+<g transform="translate(0,10)">
+<path d="M-20 -90L1044 -90V182L-20 292Z" fill="url(#band)" filter="url(#shadow)"/>
+<text transform="translate(512,122) skewY(-5.9)" text-anchor="middle" y="70" font-size="205" font-weight="800" fill="#ffe9b8" textLength="930" lengthAdjust="spacingAndGlyphs">INTERRUPT!</text>
+</g>
+<text x="512" y="994" text-anchor="middle" font-size="54" font-weight="600" fill="#f3eee0" style="paint-order:stroke;stroke:#000;stroke-opacity:.6;stroke-width:8px">Improved Interrupt System for JA3</text>
+</svg>

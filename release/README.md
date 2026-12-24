@@ -6,7 +6,9 @@ The texts and images for the Steam Workshop and Nexus Mods pages.
 |---|---|
 | `workshop.txt` | The Workshop description. `tools/set-description.py` writes it into the `description` field of `mod/metadata.lua`. The Mod Editor uploads that field, and the in-game Mod Manager shows it. Thus it is plain text, with no BBCode. |
 | `nexus.bbcode` | The Nexus description, with the install steps and the full settings list. |
-| `images/preview.jpg` | The preview image, 1024x1024. `tools/images.py preview [SCREENSHOT]` makes it. |
+| `images/preview.jpg` | The preview image, 1024x1024. `tools/images.py preview [ART]` renders it from `preview.svg`. It needs Chrome or Chromium, and the Fira Sans Condensed font. |
+| `images/preview.svg` | The layout of the preview image: the title band and the mod name. |
+| `images/preview-art.jpg` | The picture behind the title: a posed scene from the game, with no UI. |
 | `images/shot-N.jpg` | The screenshots. `tools/images.py shots FILE...` makes them. |
 | `dist/` | The Nexus zip. `tools/package.sh` makes it. Git ignores this folder. |
 
@@ -21,7 +23,7 @@ Take each screenshot with the game UI visible. On Steam, press F12. Steam saves 
 3. An IOS interrupt: a merc on Overwatch that aims at an enemy, with the to-hit preview.
 4. Mod Options: the options of the mod, with their group colors.
 
-Then run `tools/images.py shots <the 4 files>`, and `tools/images.py preview <screenshot 1>` for a preview with a game background.
+Then run `tools/images.py shots <the 4 files>`.
 
 ## Steam Workshop upload
 
@@ -37,7 +39,7 @@ The Workshop item is https://steamcommunity.com/sharedfiles/filedetails/?id=3852
 3. Upload the mod in one of two ways:
    - Start the game, open the Mod Editor, open the mod, and click Upload.
    - Start the debug build with the `ja3-play` skill. Call `UploadMod(socket, Mods.ImprovedInterruptSystem, {}, Steam_PrepareForUpload, Steam_Upload)` in a real-time thread. `socket` is a table with the functions `ShowMessage(self, title, text)` and `WaitQuestion(self, title, text)`. `WaitQuestion` must return `"ok"`. The 0.10.0 upload used this way.
-4. The preview image is `mod/Images/preview.jpg`, a copy of `release/images/preview.jpg`. `metadata.lua` points to it as `Mod/ImprovedInterruptSystem/Images/preview.jpg`. Screenshots are optional. `WriteScreenshot` captures no UI, so take them with F12 in Steam.
+4. The preview image is `mod/Images/preview.jpg`, a copy of `release/images/preview.jpg` that `tools/images.py preview` writes. `metadata.lua` points to it as `Mod/ImprovedInterruptSystem/Images/preview.jpg`. Screenshots are optional. `WriteScreenshot` captures no UI, so take them with F12 in Steam.
 5. If the Mod Editor saved the mod, copy `metadata.lua` from the game's Mods folder to `mod/metadata.lua`. The editor adds 1 to `version` on each save.
 
 ## Nexus Mods upload
