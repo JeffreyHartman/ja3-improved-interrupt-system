@@ -4,6 +4,12 @@ This file lists the changes in each version of the mod. The format follows [Keep
 
 A version is `version_major.version_minor` and a patch number. The game shows the build number, which is `version` in `mod/metadata.lua`. When you bump `version`, add a section here.
 
+## 0.10.3 (build 19), beta
+
+### Changed
+
+- The mod has a new preview image, made from a scene in the game. The gameplay does not change.
+
 ## 0.10.2 (build 18), beta
 
 ### Fixed
