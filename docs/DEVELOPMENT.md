@@ -74,7 +74,7 @@ The Killzone value of an overwatcher is the result of the GBO 4 function `Rat_Ki
 
 When the interrupt starts, `IISControl` takes engine state from the game, and it gives the state back when the interrupt ends. The takeover list in `Control.lua` holds each take together with its give-back: the mover destructor, the visibility override, the camera locks, the AI camera fields and the player control. The start runs the list from the top, and the end runs it from the bottom. An error in one give-back is logged, and the other give-backs still run. The selection and the interface mode are taken but not given back. The counters for the `END` log line are in a separate table.
 
-After the handlers, the wrapper gives the full list to vanilla. Vanilla ignores the `"iis"` and `"iis_handled"` entry types, so it fires no attack for them. It still adds each entry to the mover's `passed_interrupts`, so the unit of a taken entry cannot trigger again in the same mover command. An entry that no handler took, and an entry type with no handler, go to vanilla unchanged.
+After the handlers, the wrapper gives the full list to vanilla. Vanilla ignores the `"iis"` and `"iis_handled"` entry types, so it fires no attack for them. It still adds each entry to the mover's `passed_interrupts`, and it skips the Overwatch of each unit in that list until the mover's next command. The wrapper removes the `"iis"` and `"iis_enemy"` entries from the list, so a mover that walks on can trigger an Overwatch that a merc set in the interrupt. A taken `"overwatch"` entry stays, because an overwatcher acts once per mover command, as in vanilla. An entry that no handler took, and an entry type with no handler, go to vanilla unchanged.
 
 These overrides change behavior only while an interrupt is active:
 
@@ -83,6 +83,7 @@ These overrides change behavior only while an interrupt is active:
 | `IsNetPlayerTurn` | Returns true. The UI and the action start code ask it whose turn it is. |
 | `Unit:CanBeControlled` | True for the interrupters. False, with the reason `iis_not_interrupter`, for the other player units. During an Enemy interrupt it is false for every player unit, with the reason `iis_enemy_interrupt`. |
 | `CombatActionCannotBeStarted` | Counts only the interrupters' running actions. The frozen enemy's action never ends during the interrupt. |
+| `NetStartCombatAction`, `PlayerActionPending` | Ignore `g_UnitAwarenessPending` for an interrupter. Vanilla refuses actions while units wait to become alerted, and it alerts them only when the AI controller is gone, which is after the interrupt. |
 | `StartCombatAction` | Runs the interrupters' actions in a queue with the vanilla start rule. It refuses an action that the interrupter's action limit refuses. During an Enemy interrupt it refuses every action of a player unit and logs `refused: enemy interrupt`. |
 | `Unit:IsIdleOrRunningBehavior` | Returns true for the frozen enemy, because `Unit:FirearmAttack` waits until its target is idle. |
 | `WaitOtherCombatActionsEnd` | An interrupter waits only for the other interrupters. |

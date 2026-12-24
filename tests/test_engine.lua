@@ -188,7 +188,17 @@ Unit = {
 }
 function IsNetPlayerTurn() return "vanilla" end
 function CombatActionCannotBeStarted() return "vanilla" end
-function NetStartCombatAction() return "vanilla" end
+-- Like vanilla, both refuse a player while units wait to become alerted. `on_net_start` runs inside the call.
+g_UnitAwarenessPending = false
+local on_net_start
+function NetStartCombatAction()
+	if on_net_start then on_net_start() end
+	if g_UnitAwarenessPending then return end
+	return "vanilla"
+end
+function PlayerActionPending()
+	return g_UnitAwarenessPending and true or false
+end
 local vanilla_started = {}
 function StartCombatAction(...)
 	vanilla_started[#vanilla_started + 1] = table.pack(...)
@@ -1955,6 +1965,98 @@ t.case("Vanilla fires no attack for a handled overwatch entry, and still adds it
 	t.eq(vanilla_attacks[1], foe)
 	t.eq(table.find(mover.passed_interrupts, 2, a) ~= nil, true)
 	t.eq(table.find(mover.passed_interrupts, 2, foe) ~= nil, true)
+end)
+
+-- Vanilla skips the Overwatch of each unit in the mover's passed_interrupts until the mover's next command.
+t.case("An iis entry does not stay in the passed interrupts, so the mover can trigger an Overwatch that the merc set in the interrupt", function()
+	local mover, a, dummies = WalkingMover(10)
+	local b = FakeUnit({ id = "b" })
+	local earlier = { "overwatch", b, "args b", dummies[2] }
+	mover.passed_interrupts = { earlier }
+	FakeControl{ { at = 300, run = PressEndTurn } }
+	local n = IISControl.InterruptCount() + 1
+	local melee = { "melee", b, "melee args", dummies[4] }
+	WithHandlers({
+		iis = function(_, entry) return { interrupters = { a }, dummy = entry[4], stop = false, label = "Test iis" } end,
+	}, function()
+		Unit.ProvokeOpportunityAttacksFromList(mover, { { "iis", a, {}, dummies[4] }, melee })
+	end)
+	t.eq(LogHas("INT #" .. n .. " BEGIN Test iis"), true)
+	t.eq(#mover.passed_interrupts, 2)
+	t.eq(mover.passed_interrupts[1], earlier)
+	t.eq(mover.passed_interrupts[2], melee)
+end)
+
+t.case("An iis entry that starts no interrupt does not stay in the passed interrupts", function()
+	local mover, a, dummies = WalkingMover(10)
+	WithHandlers({ iis = function() end }, function()
+		Unit.ProvokeOpportunityAttacksFromList(mover, { { "iis", a, {}, dummies[4] } })
+	end)
+	t.eq(#mover.passed_interrupts, 0)
+end)
+
+-- Runs `f(a, b)` in a Player interrupt with the interrupter `a` while units wait to become alerted.
+-- Returns g_UnitAwarenessPending after the interrupt.
+local function WhileAlertPending(f)
+	local mover, a, dummies = WalkingMover(10)
+	local b = FakeUnit({ id = "b" })
+	FakeControl{
+		{ at = 200, run = function() f(a, b) end },
+		{ at = 300, run = PressEndTurn },
+	}
+	g_UnitAwarenessPending = "alert"
+	WithHandlers({
+		iis = function(_, entry) return { interrupters = { a }, dummy = entry[4], stop = false, label = "Test iis" } end,
+	}, function()
+		Unit.ProvokeOpportunityAttacksFromList(mover, { { "iis", a, {}, dummies[4] } })
+	end)
+	local after = g_UnitAwarenessPending
+	g_UnitAwarenessPending = false
+	return after
+end
+
+t.case("Units that wait to become alerted do not block an interrupter's action, and they still wait after the interrupt", function()
+	local started, pending, during
+	local after = WhileAlertPending(function(a)
+		started = NetStartCombatAction("Move", a, 1000)
+		pending = PlayerActionPending(a)
+		during = g_UnitAwarenessPending
+	end)
+	t.eq(started, "vanilla")
+	t.eq(pending, false)
+	t.eq(during, "alert")
+	t.eq(after, "alert")
+end)
+
+t.case("Units that wait to become alerted still block a merc that is not an interrupter", function()
+	local started, pending = "not called", nil
+	WhileAlertPending(function(_, b)
+		started = NetStartCombatAction("Move", b, 1000)
+		pending = PlayerActionPending(b)
+	end)
+	t.eq(started, nil)
+	t.eq(pending, true)
+end)
+
+t.case("An alert that an interrupter's action causes is kept", function()
+	local during
+	WhileAlertPending(function(a)
+		g_UnitAwarenessPending = "sus"
+		on_net_start = function() g_UnitAwarenessPending = "alert" end
+		NetStartCombatAction("Move", a, 1000)
+		on_net_start = nil
+		during = g_UnitAwarenessPending
+	end)
+	t.eq(during, "alert")
+end)
+
+t.case("Outside an interrupt, units that wait to become alerted block every action", function()
+	local a = FakeUnit({ id = "a" })
+	g_UnitAwarenessPending = "alert"
+	local started, pending = NetStartCombatAction("Move", a, 1000), PlayerActionPending(a)
+	g_UnitAwarenessPending = false
+	t.eq(started, nil)
+	t.eq(pending, true)
 end)
 
 t.case("An entry type with no handler goes to vanilla unchanged next to a handled entry", function()
