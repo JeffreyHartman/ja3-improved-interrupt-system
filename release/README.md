@@ -42,6 +42,8 @@ The Workshop item is https://steamcommunity.com/sharedfiles/filedetails/?id=3852
 
 ## Nexus Mods upload
 
+The Nexus page is https://www.nexusmods.com/jaggedalliance3/mods/397.
+
 - **Name:** Improved Interrupt System (JA2 1.13 Interrupts)
 - **Category:** Gameplay
 - **Summary:** JA2 1.13 interrupts for JA3. Your mercs can interrupt the enemy turn, and enemies can interrupt yours. Optional: take your Overwatch shots yourself. Works with vanilla and GBO 4.
