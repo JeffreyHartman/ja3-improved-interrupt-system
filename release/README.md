@@ -9,7 +9,7 @@ The texts and images for the Steam Workshop and Nexus Mods pages.
 | `images/preview.jpg` | The preview image, 1024x1024. `tools/images.py preview [ART]` renders it from `preview.svg`. It needs Chrome or Chromium, and the Fira Sans Condensed font. |
 | `images/preview.svg` | The layout of the preview image: the title band and the mod name. |
 | `images/preview-art.jpg` | The picture behind the title: a posed scene from the game, with no UI. |
-| `images/shot-N.jpg` | The screenshots. `tools/images.py shots FILE...` makes them. |
+| `images/shot-N.jpg` | The screenshots. `tools/images.py shots FILE...` makes them. The Workshop upload sends `shot-1.jpg` to `shot-5.jpg`. |
 | `dist/` | The Nexus zip. `tools/package.sh` makes it. Git ignores this folder. |
 
 Do not edit the description on the Steam page. Each upload replaces it with the text in `metadata.lua`. Edit `workshop.txt`, and then run `tools/set-description.py`.
@@ -36,10 +36,8 @@ The Workshop item is https://steamcommunity.com/sharedfiles/filedetails/?id=3852
    - The `Version:` line at the end of `workshop.txt`.
    - A new section in `CHANGELOG.md`.
 2. Run `tools/set-description.py`, and then run `tools/deploy.sh`.
-3. Upload the mod in one of two ways:
-   - Start the game, open the Mod Editor, open the mod, and click Upload.
-   - Start the debug build with the `ja3-play` skill. Call `UploadMod(socket, Mods.ImprovedInterruptSystem, {}, Steam_PrepareForUpload, Steam_Upload)` in a real-time thread. `socket` is a table with the functions `ShowMessage(self, title, text)` and `WaitQuestion(self, title, text)`. `WaitQuestion` must return `"ok"`. The 0.10.0 upload used this way.
-4. The preview image is `mod/Images/preview.jpg`, a copy of `release/images/preview.jpg` that `tools/images.py preview` writes. `metadata.lua` points to it as `Mod/ImprovedInterruptSystem/Images/preview.jpg`. Screenshots are optional. `WriteScreenshot` captures no UI, so take them with F12 in Steam.
+3. Start the debug build with the `ja3-play` skill, and wait for the main menu. Then run `tools/workshop-upload.sh [CHANGE_NOTE]`. It uploads the mod and the screenshots. Do not use the Upload button of the Mod Editor: it does not send the screenshots, and then Steam deletes them from the page.
+4. The preview image is `mod/Images/preview.jpg`, a copy of `release/images/preview.jpg` that `tools/images.py preview` writes. `metadata.lua` points to it as `Mod/ImprovedInterruptSystem/Images/preview.jpg`. `WriteScreenshot` captures no UI, so take the screenshots with F12 in Steam.
 5. If the Mod Editor saved the mod, copy `metadata.lua` from the game's Mods folder to `mod/metadata.lua`. The editor adds 1 to `version` on each save.
 
 ## Nexus Mods upload
