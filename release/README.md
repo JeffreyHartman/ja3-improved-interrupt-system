@@ -10,6 +10,8 @@ The texts and images for the Steam Workshop and Nexus Mods pages.
 | `images/preview.svg` | The layout of the preview image: the title band and the mod name. |
 | `images/preview-art.jpg` | The picture behind the title: a posed scene from the game, with no UI. |
 | `images/shot-N.jpg` | The screenshots. `tools/images.py shots FILE...` makes them. The Workshop upload sends `shot-1.jpg` to `shot-5.jpg`. |
+| `images/nexus-header.jpg`, `images/nexus-title.jpg` | The header (1300x372) and the first gallery image (1920x1080) of the Nexus page. |
+| `announcement.md` | The texts that announce the mod, and where they are posted. |
 | `dist/` | The Nexus zip. `tools/package.sh` makes it. Git ignores this folder. |
 
 Do not edit the description on the Steam page. Each upload replaces it with the text in `metadata.lua`. Edit `workshop.txt`, and then run `tools/set-description.py`.

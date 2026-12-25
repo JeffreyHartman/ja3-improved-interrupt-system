@@ -21,6 +21,10 @@ Release as a beta when all of these are done.
 - [x] Change the status line in the README to beta.
 - [x] Bump the version.
 
+## Next: announce the mod
+
+The mod is on the Steam Workshop and Nexus Mods, but no announcement is posted. The places, the texts and the state are in [release/announcement.md](release/announcement.md).
+
 ## Improved Overwatch System
 
 Issue #17. When a merc's Overwatch triggers, the game pauses and the player takes control of that merc. The player can aim, choose another target, or not shoot. Then the enemy turn continues.
